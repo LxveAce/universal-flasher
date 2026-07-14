@@ -1,0 +1,59 @@
+"""Provisioning must reject embedded NULs and values that won't fit in NVS.
+
+Firmware hashes a char[64] up to the first NUL. A different host hash can
+turn the owner's correct password into a failed attempt and trigger a wipe.
+Both arm_pin and max_att must fit in a u8. A truncated pin could leave the
+owner unable to disarm the board. The upper limit of 255 is valid for both.
+"""
+import argparse
+
+import pytest
+
+import suicide
+
+prov = suicide._get_provisioner()
+ProvisionError = prov.ProvisionError
+
+
+def _args(**over):
+    ns = dict(kdf_iter=10000, max_att=2, arm_level=1, arm_pull=2, arm_pin=27, chip="esp32")
+    ns.update(over)
+    return argparse.Namespace(**ns)
+
+
+def test_embedded_nul_password_rejected():
+    with pytest.raises(ProvisionError):
+        prov.validate_password(b"good\x00secret")
+
+
+def test_max_att_over_u8_rejected():
+    with pytest.raises(ProvisionError):
+        prov.validate_args(_args(max_att=300))
+
+
+def test_arm_pin_over_u8_rejected():
+    with pytest.raises(ProvisionError):
+        prov.validate_args(_args(arm_pin=300))
+
+
+def test_arm_pin_negative_rejected():
+    with pytest.raises(ProvisionError):
+        prov.validate_args(_args(arm_pin=-1))
+
+
+def test_clean_password_still_accepted():
+    # A normal password with no NUL / whitespace / reserved prefix must still pass.
+    assert prov.validate_password(b"correct horse") is None
+
+
+def test_valid_args_still_accepted():
+    assert prov.validate_args(_args()) is None
+
+
+def test_u8_boundary_values_accepted():
+    # 255 is the top of the u8 range -> IN bounds; must not raise for the bound itself.
+    assert prov.validate_args(_args(max_att=255, arm_pin=255)) is None
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
