@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-06-27",
+  "updated": "2026-12-07",
   "note": "Bundled offline fallback catalog of flashable PC/USB operating systems. Each entry resolves its LATEST version live from upstream at flash time (see uf_core/os_catalog.py); the 'pinned' block is the offline fallback used when there is no network. Verification is mandatory online: image_sig = detached OpenPGP sig over the image (Tails, Arch); checksums_sig = OpenPGP sig over a SHA256SUMS file that lists the image hash (Kali).",
   "images": [
     {
@@ -15,10 +15,10 @@
       "gpg_fingerprint": "A490D0F4D311A4153E2BB7CADBB802B258ACD84F",
       "tails_feed_url": "https://tails.net/install/v2/Tails/amd64/stable/latest.json",
       "pinned": {
-        "version": "7.9",
-        "image_url": "https://download.tails.net/tails/stable/tails-amd64-7.9/tails-amd64-7.9.img",
-        "sig_url": "https://tails.net/torrents/files/tails-amd64-7.9.img.sig",
-        "sha256": "21772ec2247212f759769f96b0ee63e9d2bd005dabb22b21af573d8b70e1a7aa"
+        "version": "7.18",
+        "image_url": "https://download.tails.net/tails/stable/tails-amd64-7.18/tails-amd64-7.18.img",
+        "sig_url": "https://tails.net/torrents/files/tails-amd64-7.18.img.sig",
+        "sha256": "643155832bee9748f4179ebecb5db4407ab4f9ce6b29c6ab5af1305009d4ddf5"
       }
     },
     {
@@ -33,11 +33,11 @@
       "verify_model": "checksums_sig",
       "gpg_fingerprint": "827C8569F2518CC677FECA1AED65462EC8D5E4C5",
       "pinned": {
-        "version": "2026.2",
-        "image_url": "https://cdimage.kali.org/current/kali-linux-2026.2-live-amd64.iso",
+        "version": "2026.3",
+        "image_url": "https://cdimage.kali.org/current/kali-linux-2026.3-live-amd64.iso",
         "checksums_url": "https://cdimage.kali.org/current/SHA256SUMS",
         "checksums_sig_url": "https://cdimage.kali.org/current/SHA256SUMS.gpg",
-        "sha256": "49e90e694d1b3dedd47f94afbe99dfdd5afb41c8462b638bbd332929769c773a"
+        "sha256": "93a40ef53936719119824c3f0f0742ab50a045e2e082b95e382cf9f2f1f8acbb"
       }
     },
     {
@@ -53,10 +53,10 @@
       "arch_feed_url": "https://archlinux.org/releng/releases/json/",
       "arch_mirror_base": "https://geo.mirror.pkgbuild.com",
       "pinned": {
-        "version": "2026.06.01",
-        "image_url": "https://geo.mirror.pkgbuild.com/iso/2026.06.01/archlinux-2026.06.01-x86_64.iso",
-        "sig_url": "https://geo.mirror.pkgbuild.com/iso/2026.06.01/archlinux-2026.06.01-x86_64.iso.sig",
-        "sha256": "ec7a9c89aed7a59a76266ccf723c5e88480e47d7088c4482436f882fa37c3989"
+        "version": "2026.12.01",
+        "image_url": "https://geo.mirror.pkgbuild.com/iso/2026.12.01/archlinux-2026.12.01-x86_64.iso",
+        "sig_url": "https://geo.mirror.pkgbuild.com/iso/2026.12.01/archlinux-2026.12.01-x86_64.iso.sig",
+        "sha256": "f8afaefe7db7f33017f6b510526f565867b4482977c68e8b2d3b6471f274f468"
       }
     }
   ]
