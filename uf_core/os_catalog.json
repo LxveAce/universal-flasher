@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-06-27",
+  "updated": "2026-12-14",
   "note": "Bundled offline fallback catalog of flashable PC/USB operating systems. Each entry resolves its LATEST version live from upstream at flash time (see uf_core/os_catalog.py); the 'pinned' block is the offline fallback used when there is no network. Verification is mandatory online: image_sig = detached OpenPGP sig over the image (Tails, Arch); checksums_sig = OpenPGP sig over a SHA256SUMS file that lists the image hash (Kali).",
   "images": [
     {
@@ -15,10 +15,10 @@
       "gpg_fingerprint": "A490D0F4D311A4153E2BB7CADBB802B258ACD84F",
       "tails_feed_url": "https://tails.net/install/v2/Tails/amd64/stable/latest.json",
       "pinned": {
-        "version": "7.9",
-        "image_url": "https://download.tails.net/tails/stable/tails-amd64-7.9/tails-amd64-7.9.img",
-        "sig_url": "https://tails.net/torrents/files/tails-amd64-7.9.img.sig",
-        "sha256": "21772ec2247212f759769f96b0ee63e9d2bd005dabb22b21af573d8b70e1a7aa"
+        "version": "7.19",
+        "image_url": "https://download.tails.net/tails/stable/tails-amd64-7.19/tails-amd64-7.19.img",
+        "sig_url": "https://tails.net/torrents/files/tails-amd64-7.19.img.sig",
+        "sha256": "e65135014c64c79cf50a379741f17113e36d1770540d1c9f2db6439dbfdf02dc"
       }
     },
     {
@@ -33,11 +33,11 @@
       "verify_model": "checksums_sig",
       "gpg_fingerprint": "827C8569F2518CC677FECA1AED65462EC8D5E4C5",
       "pinned": {
-        "version": "2026.2",
-        "image_url": "https://cdimage.kali.org/current/kali-linux-2026.2-live-amd64.iso",
+        "version": "2026.3",
+        "image_url": "https://cdimage.kali.org/current/kali-linux-2026.3-live-amd64.iso",
         "checksums_url": "https://cdimage.kali.org/current/SHA256SUMS",
         "checksums_sig_url": "https://cdimage.kali.org/current/SHA256SUMS.gpg",
-        "sha256": "49e90e694d1b3dedd47f94afbe99dfdd5afb41c8462b638bbd332929769c773a"
+        "sha256": "93a40ef53936719119824c3f0f0742ab50a045e2e082b95e382cf9f2f1f8acbb"
       }
     },
     {
