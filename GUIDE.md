@@ -289,8 +289,9 @@ flash-encryption (T2) burning. The provisioner emits a **bundle**: a directory h
 
 ## 9. Software OS (flash an OS to USB)
 
-Separate from board firmware, the **Software OS** tab writes a verified bootable operating system to a
-**USB stick**: **Kali** (pentest), **Tails** (amnesiac/Tor), or **Arch** (general).
+The **Software OS** tab writes a bootable operating system to a USB stick.
+Choose Kali for penetration testing, Tails for an amnesic system with Tor,
+or Arch for general use. This tab is separate from the board firmware controls.
 
 1. Open the **Software OS** tab and pick an OS.
 2. **Check latest** resolves the current version from the official source, or tick **Use bundled
@@ -299,8 +300,7 @@ Separate from board firmware, the **Software OS** tab writes a verified bootable
    **Use local image…** if you already downloaded one.
 4. **Flash OS to USB**. The image is integrity-verified (SHA-256 + OpenPGP signature) before any write.
 
-The same thing from the command line. OS flashing is currently exposed through the Qt
-front end, so use the `universal-flasher-qt` entry point (or `python gui_qt/app.py`):
+The command line uses the Qt entry point, `universal-flasher-qt` or `python gui_qt/app.py`.
 
 ```
 universal-flasher-qt --list-os

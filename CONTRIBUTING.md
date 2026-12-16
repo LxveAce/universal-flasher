@@ -22,7 +22,10 @@ You can report a bug, request a feature or submit a pull request.
 
 ## Reporting bugs
 
-Open a [GitHub issue](https://github.com/LxveAce/universal-flasher/issues). Include your OS, Python version, steps to reproduce, and any tracebacks. If it's hardware-related, mention your board type (classic ESP32, S3, etc.).
+Open a [GitHub issue](https://github.com/LxveAce/universal-flasher/issues).
+Tell me what you did, which OS and Python version you used, and what happened.
+Include the traceback if you have one. For hardware issues, name the board
+(such as a classic ESP32 or S3).
 
 ## Pull requests
 

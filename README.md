@@ -31,15 +31,16 @@ capture logging, lawful wardriving and an access gate, see
 [Cyber Controller](https://github.com/LxveAce/cyber-controller).
 
 <!-- STATUS-ROADMAP:START -->
-## Status & roadmap
+## Release status
 
 **Latest release:** v1.4.0 (see the badge above; it tracks the real tag). Beta, actively shipping. The four front-ends run on Python 3.9+, and both CI pipelines (test + build-release) are green.
 
-**Shipped in v1.4.0:**
-- **Software-OS flashing.** Write full, bootable operating systems to USB: Kali, Tails, and Arch. Each image is integrity-checked (SHA-256 + OpenPGP signature) before a single byte is written, reusing the same removable-only writer the SD-card path uses. Available from the Qt front end as a tab and on the CLI: `universal-flasher-qt --list-os` / `--flash-os`.
-- **Auto-updating OS catalog.** A weekly CI job refreshes the bundled versions and checksums. The latest release auto-resolves from the official source, and everything still works fully offline from the cached catalog and any images you've already pulled.
+### What shipped in v1.4.0
 
-### What still needs testing
+- **Software-OS flashing.** Write full, bootable operating systems to USB: Kali, Tails, and Arch. Each image is integrity-checked (SHA-256 + OpenPGP signature) before a single byte is written, reusing the same removable-only writer the SD-card path uses. Available from the Qt front end as a tab and on the CLI: `universal-flasher-qt --list-os` / `--flash-os`.
+- **OS catalog.** The app checks official release feeds when connected. If you go offline, it can still use the cached catalog and images you already downloaded. A weekly CI job refreshes the bundled versions and checksums.
+
+### Open work
 
 ESP32 flashing has passed on source and `pip install` builds. Since v1.3.1 the standalone
 builds can dispatch esptool themselves and include its data files. I still need to test
@@ -114,7 +115,9 @@ LxveFlasher downloads the firmware. qFlipper installs it.
 
 ### Bring your own (plugins)
 
-Drop a `.json` profile into `~/.universal-flasher/plugins/` (or `%LOCALAPPDATA%\universal-flasher\plugins\` on Windows) to add any firmware without touching the source. Plugins are schema-validated on load and rejected with a clear error if they're malformed.
+Add a firmware profile without changing the source. Save a `.json` file in
+`~/.universal-flasher/plugins/` or, on Windows, `%LOCALAPPDATA%\universal-flasher\plugins\`.
+The loader checks each profile against its schema and reports malformed files.
 
 ```json
 {
@@ -128,7 +131,10 @@ Drop a `.json` profile into `~/.universal-flasher/plugins/` (or `%LOCALAPPDATA%\
 }
 ```
 
-`flash_method` currently has to be `esptool`; qflipper/dfu/uf2 plugin dispatch isn't wired yet, so a plugin declaring one of those is rejected with a clear message instead of being silently flashed with esptool. `image_model` is `merged` or `multi`. Required fields: `id`, `label`, `repo`, `flash_method`, `supported_chips`.
+Each profile needs `id`, `label`, `repo`, `flash_method` and `supported_chips`. Set
+`image_model` to `merged` or `multi`. The only supported `flash_method` is `esptool`.
+The loader reports an error for `qflipper`, `dfu` or `uf2` because there's no plugin
+support for those methods yet.
 
 ## Supported OS images
 
@@ -138,7 +144,9 @@ Drop a `.json` profile into `~/.universal-flasher/plugins/` (or `%LOCALAPPDATA%\
 | **Tails** | tails.net installer feed | SHA-256 + detached OpenPGP `.sig` |
 | **Arch Linux** | archlinux.org releng feed | SHA-256 + detached OpenPGP `.sig` |
 
-The latest version auto-resolves from the official source, the bundled catalog works offline, and writes only go to removable drives under a size cap with an explicit confirmation.
+The app checks the official source for the latest release. The bundled catalog works
+offline. You must confirm the write, and the drive must be removable and under the
+size limit.
 
 ## Choose an interface
 
@@ -189,13 +197,18 @@ tables. For the full controller, logger and wardriving tools, see
 
 ## Security
 
-- **HTTPS-only downloads**: everything is fetched over TLS.
-- **Host allowlist**: downloads are restricted to known release/raw infrastructure (GitHub, `kali.download`, and the OS sources above).
-- **Redirect hardening**: HTTP redirects are checked against the same allowlist *before* they're followed, with a redirect-loop cap.
-- **Path-traversal protection**: every downloaded filename is validated as a safe basename, and bundle extraction rejects any entry that resolves outside the target directory.
-- **SHA-256 integrity**: suicide bundles and OS images are verified before flashing; backups are hashed.
-- **TOCTOU defense**: verified firmware is staged to a private tempdir before esptool touches it.
-- **SD-card safety**: block writes go only to removable drives under a size cap, with an explicit confirmation.
+Downloads use HTTPS. The app accepts only known hosts, including GitHub,
+`kali.download` and the OS sources above. It checks the destination before following
+each redirect and caps the number of redirects.
+
+The downloader accepts only plain filenames. Bundle extraction rejects paths outside
+the destination directory. The app hashes backups and checks the SHA-256 of OS images
+and suicide bundles before flashing. It stages verified firmware in a private
+temporary directory before passing the files to esptool.
+
+SD card writes require explicit confirmation. The drive must be removable and below
+the size limit.
+
 - **Web UI hardening**: the browser UI binds to loopback only, with CORS locked to `127.0.0.1:5000` and a WebSocket auth token minted at startup.
 
 Report security bugs privately through [SECURITY.md](SECURITY.md). Don't open a public issue.
@@ -256,12 +269,12 @@ Use the `.sh` or `.bat` launchers for `run-qt`, `run-gui`, `run-tui` or `run-web
 
 ## Learn more
 
-| If you want to… | Go to |
+| Task | Reference |
 |-----------------|-------|
 | Read the full walkthrough | [GUIDE.md](GUIDE.md) |
 | See what changed | [CHANGELOG.md](CHANGELOG.md) |
 | Report a security bug | [SECURITY.md](SECURITY.md) |
-| Understand the legal line | [DISCLAIMER.md](DISCLAIMER.md) |
+| Read the terms of use | [DISCLAIMER.md](DISCLAIMER.md) |
 | Add firmware or fix a bug | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Ask a question | [Discord](https://discord.gg/lxvelabs) |
 

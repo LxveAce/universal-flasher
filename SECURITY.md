@@ -7,7 +7,7 @@ Only the latest release (1.4.0) gets security patches. If you're on an older ver
 **Keep security reports private.** I prefer [GitHub Security Advisories](https://github.com/LxveAce/universal-flasher/security/advisories).
 You can also email **lxveace@proton.me** with `[SECURITY] universal-flasher` in the subject.
 
-Include what you found, how to reproduce it, and which version you're running. I'll acknowledge it within a couple days and try to get a patch out within two weeks for anything serious.
+Include your version and the steps that reproduce the problem. I'll reply within a couple of days. For serious bugs, I aim to release a patch within two weeks.
 
 ## What counts
 

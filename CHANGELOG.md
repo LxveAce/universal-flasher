@@ -48,14 +48,14 @@ This milestone fixed flashing in standalone builds and brought the version numbe
 
 ### Fixed
 
-- Standalone binaries could not flash ESP32. esptool was invoked as `sys.executable -m esptool`,
-  which under a PyInstaller build is the app itself (not Python), and esptool's package data
-  (targets/stub_flasher JSON) was never bundled. The binary now acts as a multi-call esptool
-  runner (re-execs itself, dispatches to `esptool.main()`) and bundles esptool fully
-  (`--collect-all esptool`). Source / `pip install` runs were unaffected.
-- Version drift: `uf_core.__version__`, `pyproject.toml`, and this CHANGELOG now agree (1.3.1);
-  the UIs read the version from `uf_core.__version__`, so binaries no longer show a stale "v1.0.0".
-- build.py: removed a dead ICON variable.
+- Standalone builds couldn't flash ESP32 boards. PyInstaller sets `sys.executable`
+  to the app itself, so `sys.executable -m esptool` started another copy of the app.
+  The executable now handles that call with `esptool.main()`. The build uses
+  `--collect-all esptool` to include the missing `targets/stub_flasher` JSON files.
+  Source and `pip install` builds were unaffected.
+- The interfaces read `uf_core.__version__`. For this milestone, that value,
+  `pyproject.toml` and this changelog agreed on 1.3.1. Binaries stopped displaying v1.0.0.
+- Removed the unused ICON variable in `build.py`.
 
 ## 1.3.0 (2026-06-09, development milestone without a Git tag)
 
