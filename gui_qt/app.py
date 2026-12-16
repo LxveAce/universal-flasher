@@ -297,19 +297,17 @@ class FlasherDialog(QDialog):
         self.by_name = {}
         self._busy = False
         self._need_refill = False   # set by worker threads; applied on the GUI thread in _drain
-        # Selected firmware profile (default = marauder, so existing behaviour is unchanged).
         self.profile = flasher.get_profile("marauder")
 
         lay = QVBoxLayout(self)
 
-        # firmware profile selector (additive; default = Marauder)
         frow = QHBoxLayout()
         frow.addWidget(QLabel("Firmware:"))
         self.fw_combo = QComboBox()
         self._profiles = flasher.list_profiles()      # [(id, label) ...] in registry order
         for _pid, _plabel in self._profiles:
             self.fw_combo.addItem(_plabel)
-        # default to marauder so the existing flow is the default selection
+        # Marauder remains the default for existing users.
         for _i, (_pid, _plabel) in enumerate(self._profiles):
             if _pid == "marauder":
                 self.fw_combo.setCurrentIndex(_i)
@@ -383,7 +381,6 @@ class FlasherDialog(QDialog):
         self.suicide_panel = QGroupBox("Suicide build config")
         spv = QVBoxLayout(self.suicide_panel)
 
-        # Mode: provision new bundle vs flash existing
         self.suicide_mode_new = QRadioButton("Provision new bundle")
         self.suicide_mode_new.setToolTip("Enter a password and config — the app hashes it locally and builds "
                                          "a fresh bundle, then flashes it.")
@@ -508,9 +505,6 @@ class FlasherDialog(QDialog):
         self.console = QPlainTextEdit(); self.console.setReadOnly(True); self.console.setMaximumBlockCount(10000); lay.addWidget(self.console)
         self.console.setToolTip("Live esptool output for the current detect / flash / erase operation.")
 
-        # Apply the initial profile-dependent visibility (default = marauder: all rows shown,
-        # suicide checkbox visible). This is a no-op for the Marauder default beyond confirming
-        # the as-designed layout.
         self._apply_profile_ui()
 
         self.timer = QTimer(self); self.timer.timeout.connect(self._drain); self.timer.start(40)
@@ -692,7 +686,7 @@ class FlasherDialog(QDialog):
             QMessageBox.information(self, "Firmware", "Browse to a local .bin."); return
         if QMessageBox.question(self, "Confirm", f"Flash {mode} via {port}?\nDon't unplug.") != QMessageBox.Yes:
             return
-        # capture all widget values on the GUI thread BEFORE starting the worker
+        # Worker threads cannot read Qt widgets safely.
         baud = int(self.baud.currentText())
         profile = self.profile
         is_marauder = (profile.id == "marauder")
@@ -719,7 +713,6 @@ class FlasherDialog(QDialog):
             else:
                 app = local
             if is_marauder:
-                # Marauder default flow — unchanged, byte-for-byte (back-compat wrappers).
                 support = flasher.support_files(chip, cache, self._log) if mode == "full" else None
                 rc = flasher.flash(port, chip, app, self._log, mode=mode, baud=baud, support=support)
             else:
@@ -785,7 +778,6 @@ class FlasherDialog(QDialog):
         if QMessageBox.question(self, "Confirm suicide-build", confirm_msg) != QMessageBox.Yes:
             return
 
-        # Capture all config on GUI thread
         config = dict(
             password=pw,
             variant=variant,
@@ -797,7 +789,6 @@ class FlasherDialog(QDialog):
             max_att=self.s_max_att.value(),
             build_dir=build_dir,
         )
-        # Clear password fields immediately
         self.s_pw.clear()
         self.s_pw2.clear()
         self._free()
@@ -865,7 +856,6 @@ class MainWindow(QMainWindow):
         central = QWidget(); self.setCentralWidget(central)
         root = QVBoxLayout(central)
 
-        # top bar
         bar = QHBoxLayout()
         bar.addWidget(QLabel("Port:"))
         self.port = QComboBox(); self.port.setEditable(True); self.port.setMinimumWidth(220)
@@ -893,15 +883,13 @@ class MainWindow(QMainWindow):
         root.addLayout(bar)
         self.setStatusBar(QStatusBar())
 
-        # body splitter
         split = QSplitter(Qt.Horizontal); root.addWidget(split, 1)
         split.addWidget(self._command_panel())
 
         right = QWidget(); rl = QVBoxLayout(right)
         self.tabs = QTabWidget()
         self.console = QPlainTextEdit(); self.console.setReadOnly(True)
-        # Bound the main console like the FlasherDialog console + the Tk consoles: a device streaming
-        # lines without limit (autolist every 3s, or a wrong-baud flood) would otherwise grow it forever.
+        # Automatic polling or a wrong baud rate can fill the console indefinitely.
         self.console.setMaximumBlockCount(10000)
         self.console.setFont(QFont("monospace", 10))
         self.console.setToolTip("Live serial output from the board.")
@@ -1263,8 +1251,7 @@ class MainWindow(QMainWindow):
                 self.logger.write_snapshot(aps, stas, {"port": self.ctl.port})
 
     def closeEvent(self, ev):
-        # Refuse to tear down while the Software-OS tab is writing an image to a USB drive — destroying
-        # its running QThread mid-write aborts the app (Qt) and truncates the raw-device write.
+        # Destroying the running QThread aborts Qt and truncates the USB write.
         so = getattr(self, "software_os", None)
         if so is not None and so.is_flashing():
             QMessageBox.warning(self, "Flashing",

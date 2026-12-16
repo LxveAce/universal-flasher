@@ -1,33 +1,38 @@
 # Changelog
 
 > **Git tags / GitHub releases:** only **v1.1.0**, **v1.1.1**, and **v1.4.0** are tagged.
-> The version headings below without a `[bracketed]` link (1.0.0, 1.0.1, 1.2.0, 1.3.0, 1.3.1)
-> record development milestones that were folded into those tagged releases. They were never
-> cut as standalone git tags. Retro-tagging any of them is an owner decision.
+> Versions 1.0.0, 1.0.1, 1.2.0, 1.3.0 and 1.3.1 were development milestones.
+> They shipped as part of tagged releases and have no separate tags or bracketed links below.
+> The owner decides whether to tag them later.
 
 ## [Unreleased]
 
 ## [1.4.1] (2026-08-08)
 
-**Fixed:**
+### Fixed
+
 - ESP32-C5 second-stage bootloader offset is `0x2000`, not `0x0` — writing the bootloader at 0x0 bricks a C5.
 - `send_and_capture` no longer loses output when the serial ring buffer fills during a long-running capture.
 - `uf_core` now imports on headless / no-Tkinter installs — `uihelp` soft-imports tkinter instead of failing at import time.
 - Standalone (PyInstaller) binaries now include the Software-OS flow — `uf_core.os_catalog` and `gui_qt.software_tab` are declared as hidden imports so `--list-os` / `--flash-os` work in the frozen build.
 
-**Changed:**
-- **Rebranded to LxveFlasher.** The product name is now **LxveFlasher** across the README, docs, GUI window/About titles,
-  and TUI/web headers — it's a first-class LxveLabs tool, not a dead predecessor, and the browser flasher on lxvelabs.com is
-  its web face. The package identifiers are deliberately unchanged this release (the `universal-flasher` pip name, the
-  `universal-flasher-*` launch commands, the repo URL, and the `~/.universal-flasher` config/cache/backup/plugin directories)
-  so existing installs, scripts, and saved data keep working; renaming those is a separate publishing step.
-- `requirements.txt` realigned with `pyproject.toml`'s core+extras model (dropped the misplaced `nvs` pin, which lives in `suicide/host_requirements.txt`).
+### Changed
+
+- The README, docs, desktop titles and About boxes, terminal and web headers now say
+  LxveFlasher. It's a LxveLabs tool with a browser version at lxvelabs.com.
+  Existing installs, scripts and saved data still work. I kept the `universal-flasher`
+  package name, `universal-flasher-*` commands, repository URL and the config, cache, backup
+  and plugin directories under `~/.universal-flasher`. Renaming them would take a separate
+  publishing step.
+- `requirements.txt` follows the core and extras in `pyproject.toml`. The `nvs` pin belongs
+  in `suicide/host_requirements.txt` and is no longer in the main requirements.
 
 ## [1.4.0] (2026-06-27)
 
 Software-OS flashing — flash whole operating systems to USB, alongside firmware.
 
-**Added:**
+### Added
+
 - **Software OS tab + `--list-os` / `--flash-os` CLI** — write verified bootable **Kali, Tails, and
   Arch** images to a removable USB, separate from board firmware. The latest version is auto-resolved
   from the official source (Kali `SHA256SUMS`, Arch releng JSON feed, Tails feed); the bundled catalog
@@ -39,9 +44,10 @@ Software-OS flashing — flash whole operating systems to USB, alongside firmwar
 
 ## 1.3.1 (2026-06-27, development milestone without a Git tag)
 
-Frozen-binary flashing fix + version reconciliation.
+This milestone fixed flashing in standalone builds and brought the version numbers back in sync.
 
-**Fixed:**
+### Fixed
+
 - Standalone binaries could not flash ESP32. esptool was invoked as `sys.executable -m esptool`,
   which under a PyInstaller build is the app itself (not Python), and esptool's package data
   (targets/stub_flasher JSON) was never bundled. The binary now acts as a multi-call esptool
@@ -55,7 +61,8 @@ Frozen-binary flashing fix + version reconciliation.
 
 Multi-firmware flasher, Suicide-build support, standalone builds, and security hardening.
 
-**New stuff:**
+### Added
+
 - Multi-firmware flasher — profile-based flashing for ESP32Marauder, Evil Portal, Wi-Fi Nugget, and custom firmware. Each profile defines its own partition layout and support files.
 - Suicide-build flash path — dedicated `flash_suicide` flow for pre-provisioned Suicide-Marauder bundles with manifest validation and SHA256 integrity checks.
 - Standalone executables — PyInstaller-based Windows `.exe`, Linux x64, and Linux ARM64 binaries on the Releases page. No Python needed. Built automatically via GitHub Actions CI on each release.
@@ -64,12 +71,14 @@ Multi-firmware flasher, Suicide-build support, standalone builds, and security h
 - Web UI flash panel — full feature parity with desktop GUIs (multi-firmware + Suicide-build + tooltips)
 - ARM64 Linux builds for Raspberry Pi and ARM SBCs
 
-**Security:**
+### Security
+
 - Path-traversal guard on bundle extraction — rejects entries that resolve outside the target directory
 - SHA256 integrity verification for all files in Suicide-Marauder bundles (strict mode: missing/empty hash = hard fail)
 - Corrected path-traversal check + stricter bundle schema validation
 
-**Changed:**
+### Changed
+
 - Flasher window expanded with firmware profile selector and Suicide-build tab in all desktop UIs
 - GUIDE.md updated with multi-firmware and Suicide-build documentation
 - README updated with standalone binary download links and ARM64 instructions
@@ -79,7 +88,8 @@ Multi-firmware flasher, Suicide-build support, standalone builds, and security h
 
 Added a browser-based UI, standalone executables, and project policies.
 
-**New stuff:**
+### Added
+
 - Browser UI — Flask + SocketIO at `localhost:5000`. Full command sidebar, live console over WebSocket, AP/Station tables, parameter forms, raw command input with history, auto-list, logging, keyboard shortcuts (Ctrl+L/K/.), dark theme, `--mock` and `--host 0.0.0.0` support.
 - `headless-marauder-web` launcher for Linux and Windows
 - `run-web.sh` / `run-web.bat` dev scripts
@@ -88,13 +98,15 @@ Added a browser-based UI, standalone executables, and project policies.
 - `build.py` for local PyInstaller builds
 - GitHub Actions CI to auto-build on each release
 
-**Fixed:**
+### Fixed
+
 - Web UI: `flasher.detect_chip()` crash from missing callback argument
 - Web UI: XSS through malicious SSIDs in the AP/Station tables
 - Web UI: autolist timer stacking when toggled rapidly
 - Web UI: keyboard shortcuts not working when the command input was focused
 
-**Changed:**
+### Changed
+
 - requirements.txt and pyproject.toml updated for Flask/SocketIO deps
 - Installers now include the web UI launcher
 - README updated with browser UI docs
@@ -103,10 +115,12 @@ Added a browser-based UI, standalone executables, and project policies.
 
 Vendored Suicide-Marauder sync + provisioner hardening.
 
-**Changed:**
+### Changed
+
 - Synced the vendored Suicide-Marauder bundle to its canonical upstream.
 
-**Security:**
+### Security
+
 - Hardening of the provisioning / integrity-verify path: encryption-aware
   verification, resume convergence, factory/scratch coverage, and RAM scrub.
 

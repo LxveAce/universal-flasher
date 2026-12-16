@@ -4,9 +4,8 @@
 
 # LxveFlasher
 
-### One app to flash security hardware: firmware and full operating systems.
-
-Flash ESP32, Flipper Zero, and ADB gear from one screen, then write a bootable Kali/Tails/Arch USB from the same tool.
+LxveFlasher writes firmware to ESP32 boards, Flipper Zero and ADB devices. It also makes
+bootable USB drives for Kali, Tails and Arch.
 
 [![Release](https://img.shields.io/github/v/release/LxveAce/universal-flasher?style=for-the-badge)](https://github.com/LxveAce/universal-flasher/releases)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-2ea44f?style=for-the-badge)](https://github.com/LxveAce/universal-flasher/releases)
@@ -22,9 +21,14 @@ Flash ESP32, Flipper Zero, and ADB gear from one screen, then write a bootable K
 
 > ⚠️ **Authorized, lawful use only.** This is a security-research tool. Use it only on devices you own or have explicit permission to test. Provided as-is, no warranty, you assume all risk. See [DISCLAIMER.md](DISCLAIMER.md).
 
-Every board in a cyberdeck seems to need its own flashing ritual: esptool on the command line for one, the Arduino IDE for another, Raspberry Pi Imager for the SD cards, qFlipper for the Flipper, ADB commands for the hotspot. LxveFlasher folds all of that into a single app: pick the device, pick the firmware, hit flash. As of v1.4.0 it does the same thing for whole operating systems, writing verified Kali, Tails, and Arch images to a USB stick.
+One cyberdeck can mean the Arduino IDE for one board, esptool for another, Raspberry Pi
+Imager for SD cards, qFlipper for the Flipper and ADB commands for a hotspot. LxveFlasher puts the device and firmware
+choices on one screen. Since v1.4.0 it can also write verified OS images to USB.
 
-It's the standalone flasher in this lineage. The full all-in-one cyberdeck controller (live device control, capture logging, lawful wardriving, and an access gate) lives in the flagship **[cyber-controller](https://github.com/LxveAce/cyber-controller)**. LxveFlasher keeps the console and AP/station tables it inherited from its Headless Marauder GUI roots so you can open a board and confirm it came up right after a flash, and it leaves the heavy control tooling to cyber-controller. This repo stays focused on flashing and provisioning, and it runs fine on its own.
+You can run LxveFlasher on its own. I kept the serial console and AP and station tables
+from Headless Marauder GUI so you can check a board after a flash. For live control,
+capture logging, lawful wardriving and an access gate, see
+[Cyber Controller](https://github.com/LxveAce/cyber-controller).
 
 <!-- STATUS-ROADMAP:START -->
 ## Status & roadmap
@@ -35,15 +39,21 @@ It's the standalone flasher in this lineage. The full all-in-one cyberdeck contr
 - **Software-OS flashing.** Write full, bootable operating systems to USB: Kali, Tails, and Arch. Each image is integrity-checked (SHA-256 + OpenPGP signature) before a single byte is written, reusing the same removable-only writer the SD-card path uses. Available from the Qt front end as a tab and on the CLI: `universal-flasher-qt --list-os` / `--flash-os`.
 - **Auto-updating OS catalog.** A weekly CI job refreshes the bundled versions and checksums. The latest release auto-resolves from the official source, and everything still works fully offline from the cached catalog and any images you've already pulled.
 
-**Open items:**
-- A final on-hardware ESP32 flash test of the *prebuilt binaries* is still pending (owner/hardware-gated). The frozen-binary flash path is already fixed (multi-call esptool dispatch plus bundled esptool data since v1.3.1), and source / `pip install` runs are flash-verified. This is the last on-device confirmation of the packaged build.
-- Flasher consolidation: share one canonical flash engine with cyber-controller so new firmware is a drop-in JSON on both sides.
-- Keep hardening the web UI and download paths as new firmware sources get added (the allowlist / redirect / path-traversal / WebSocket-token controls already ship; see [Security](#security)).
+### What still needs testing
+
+ESP32 flashing has passed on source and `pip install` builds. Since v1.3.1 the standalone
+builds can dispatch esptool themselves and include its data files. I still need to test
+those binaries on an ESP32 when the hardware is available and the owner approves.
+
+I plan to share the flash engine with Cyber Controller so one JSON file can add firmware
+to both apps. As new sources arrive, I'll keep checking the web UI and download paths.
+[Security](#security) covers the existing host list, redirect checks, path checks and
+WebSocket tokens.
 <!-- STATUS-ROADMAP:END -->
 
 ---
 
-## Two sides: firmware and OS
+## What you can write
 
 | Side | What it writes | How |
 |------|----------------|-----|
@@ -52,7 +62,8 @@ It's the standalone flasher in this lineage. The full all-in-one cyberdeck contr
 
 ## Supported firmware
 
-Each profile knows its target boards, image layout (a merged blob vs. a multi-file bootloader/partitions/app set), flash offsets, and how to pull the latest release from its upstream GitHub repo.
+Each profile lists the boards it supports, the flash offsets and where to find the latest GitHub release.
+Some releases combine everything in one image. Others split the bootloader, partition table and app into separate files.
 
 ### ESP32 (esptool)
 
@@ -76,9 +87,9 @@ Chip detection is automatic across the ESP32 family (ESP32, S2, S3, C3, C5, C6, 
 
 ### Raspberry Pi (SD image writer): planned, not yet wired
 
-These image profiles live in the backend (`uf_core/sd_backend.py`) but aren't reachable from any UI yet.
-The working SD/USB image path today is the verified **OS images** below (Kali / Tails / Arch → USB); wiring
-these Pi targets to a front-end is on the roadmap.
+The Raspberry Pi profiles exist in `uf_core/sd_backend.py`. I still need to connect them to
+the user interfaces. For now, the image writer supports the verified Kali, Tails and Arch
+USB images listed below.
 
 | Firmware | Repo | Board |
 |----------|------|-------|
@@ -99,7 +110,7 @@ these Pi targets to a front-end is on the roadmap.
 | **Momentum** | Next-Flip/Momentum-Firmware |
 | **Unleashed** | DarkFlippers/unleashed-firmware |
 
-Flipper firmware is downloaded by its profile and handed off to qFlipper for the actual install.
+LxveFlasher downloads the firmware. qFlipper installs it.
 
 ### Bring your own (plugins)
 
@@ -129,7 +140,7 @@ Drop a `.json` profile into `~/.universal-flasher/plugins/` (or `%LOCALAPPDATA%\
 
 The latest version auto-resolves from the official source, the bundled catalog works offline, and writes only go to removable drives under a size cap with an explicit confirmation.
 
-## Four native UIs
+## Choose an interface
 
 | UI | Launch | Best for |
 |----|--------|----------|
@@ -138,7 +149,11 @@ The latest version auto-resolves from the official source, the bundled catalog w
 | **Textual** (terminal) | `python tui/app.py` | SSH sessions, headless Kali, no X11 |
 | **Flask** (browser) | `python web/app.py` | Local access at `http://localhost:5000` |
 
-All four share the same `uf_core` library and the full firmware profile list. The Software-OS flow (Kali/Tails/Arch to USB) is wired into the Qt front end: the tab plus `universal-flasher-qt --list-os` / `--flash-os`. After a `pip install` the entry points are also available as console scripts: `universal-flasher-qt`, `universal-flasher-tk`, `universal-flasher-tui`, `universal-flasher-web`.
+All four interfaces use `uf_core` and share the firmware profiles. Only Qt has the Software-OS
+tab and the `universal-flasher-qt --list-os` and `--flash-os` commands for Kali, Tails and Arch.
+
+After a `pip install`, start the interface you installed with `universal-flasher-qt`,
+`universal-flasher-tk`, `universal-flasher-tui` or `universal-flasher-web`.
 
 ## Flash backends
 
@@ -149,21 +164,28 @@ All four share the same `uf_core` library and the full firmware profile list. Th
 | **ADB** | RayHunter (Orbic RC400L) | ADB push + shell install, port forward, status check |
 | **qFlipper** | Flipper Zero | Launches qFlipper with the downloaded firmware package |
 
-## What else it does
+## Before and after a flash
 
-Beyond the raw flash, the flasher covers the surrounding grind:
-
-- **Know what's plugged in**: USB VID/PID identification, a serial version probe (single- or multi-baud), a port scanner that tells you what's on each port, and a JSON manifest of every connected device.
-- **Full flash or app-only**: blank-board setup or a firmware update, whichever you need.
-- **Backup and restore**: dump the whole flash before you write (esptool `read_flash`), and restore it later with verify. Each backup stores its chip, port, timestamp, and SHA-256.
-- **Post-flash health check**: watches the serial boot for a good boot signature, and catches guru-meditation, asserts, panics, and backtraces so you know if a board came up wrong.
-- **Batch flash**: sequential or parallel, with a pre-built cyberdeck plan that assigns firmware across a multi-board deck and per-device pass/fail/duration tracking.
-- **Offline cache**: pre-download every profile's latest release to `~/.universal-flasher/cache/<profile>/<tag>/<asset>` for field work with no internet.
-- **Flash history**: a persistent log of every flash (timestamp, version, result) and what was last written to each port, auto-pruned.
-- **Update checker**: one call scans every profile for new upstream releases, rate-limited and cached so it doesn't hammer GitHub.
+- Identify devices by USB VID/PID, probe serial versions at one or more baud rates and
+  see what's on each port. Export the connected devices as a JSON manifest.
+- Set up a blank board with a full flash or update just the app.
+- Back up the entire flash with esptool `read_flash`. Each backup records the chip, port,
+  time and SHA-256. You can restore it later and verify the result.
+- Check the serial output for a normal boot signature or signs of failure such as
+  guru-meditation errors, assertions, panics and backtraces.
+- Flash boards one at a time or in parallel. A built-in cyberdeck plan assigns firmware
+  to each board. Each result includes the duration and whether the flash passed.
+- Cache the latest release for each profile in `~/.universal-flasher/cache/<profile>/<tag>/<asset>`
+  before going offline.
+- Check the persistent history for the time, version and result of each flash, or see
+  what you last wrote to a port. The app prunes old entries automatically.
+- Check all profiles for new releases at once. The updater caches results and limits
+  requests to GitHub.
 - **Suicide-build support**: flash pre-provisioned, SHA256-verified anti-forensic Marauder bundles, with a TOCTOU defense that stages verified files to a private tempdir before esptool runs. See [`suicide/docs/SAFETY.md`](suicide/docs/SAFETY.md).
 
-The desktop UIs also carry a serial console and live AP/station tables for checking a board after you flash it. That's a leftover from the Headless Marauder GUI lineage, not the point of the app. Reach for [cyber-controller](https://github.com/LxveAce/cyber-controller) when you want the full controller, logger, and wardriving suite.
+Both desktop apps include the Headless Marauder GUI serial console and live AP and station
+tables. For the full controller, logger and wardriving tools, see
+[Cyber Controller](https://github.com/LxveAce/cyber-controller).
 
 ## Security
 
@@ -176,7 +198,7 @@ The desktop UIs also carry a serial console and live AP/station tables for check
 - **SD-card safety**: block writes go only to removable drives under a size cap, with an explicit confirmation.
 - **Web UI hardening**: the browser UI binds to loopback only, with CORS locked to `127.0.0.1:5000` and a WebSocket auth token minted at startup.
 
-Found a security bug? Please report it privately: see [SECURITY.md](SECURITY.md), not a public issue.
+Report security bugs privately through [SECURITY.md](SECURITY.md). Don't open a public issue.
 
 ## Install
 
@@ -194,7 +216,7 @@ pip install -e ".[tui]"   # Textual terminal UI
 pip install -e ".[web]"   # Flask browser UI
 ```
 
-**System deps**
+### System requirements
 
 - **Python 3.9+**
 - **Tkinter** (ships with Python; on Debian/Kali: `sudo apt install python3-tk`)
@@ -203,7 +225,7 @@ pip install -e ".[web]"   # Flask browser UI
 
 ### Prebuilt binaries
 
-No-Python-required builds are on the [Releases](https://github.com/LxveAce/universal-flasher/releases) page for **Windows x64**, **macOS arm64 (Apple Silicon)**, **Linux x64**, and **Linux arm64**. They're unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first run. That's expected for an unsigned build; allow it through if you trust the source.
+You can run the builds on the [Releases](https://github.com/LxveAce/universal-flasher/releases) page without installing Python. Choose Windows x64, macOS arm64 (Apple Silicon), Linux x64 or Linux arm64. They're unsigned, so Windows SmartScreen and macOS Gatekeeper will warn on first run. That's expected for an unsigned build; allow it through if you trust the source.
 
 To build one locally:
 
@@ -230,7 +252,7 @@ universal-flasher-qt --list-os
 universal-flasher-qt --flash-os
 ```
 
-Convenience launchers are included for both platforms: `run-qt`, `run-gui`, `run-tui`, `run-web` (`.sh` / `.bat`). Pass `--mock` to any UI to poke around without hardware.
+Use the `.sh` or `.bat` launchers for `run-qt`, `run-gui`, `run-tui` or `run-web`. Pass `--mock` to try any interface without hardware.
 
 ## Learn more
 
@@ -243,12 +265,12 @@ Convenience launchers are included for both platforms: `run-qt`, `run-gui`, `run
 | Add firmware or fix a bug | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Ask a question | [Discord](https://discord.gg/lxvelabs) |
 
-## Ecosystem
+## Related projects
 
 | Project | What it is |
 |---------|------------|
-| **[cyber-controller](https://github.com/LxveAce/cyber-controller)** | The flagship. Flash + control + coordinate: the full cyberdeck controller with live device control, capture logging, lawful wardriving, and an access gate. LxveFlasher is its flashing half, spun out to run standalone. |
-| **[headless-marauder-gui](https://github.com/LxveAce/headless-marauder-gui)** | The Marauder-only controller + flasher this project grew out of. It stays focused on Marauder; LxveFlasher generalized the flasher to every device. |
+| **[cyber-controller](https://github.com/LxveAce/cyber-controller)** | The full cyberdeck controller includes live device control, capture logging, lawful wardriving and an access gate. LxveFlasher runs the flashing part on its own. |
+| **[headless-marauder-gui](https://github.com/LxveAce/headless-marauder-gui)** | The original controller and flasher supports Marauder only. I adapted the flasher for other devices in LxveFlasher. |
 
 ## Architecture
 
@@ -283,9 +305,13 @@ universal-flasher/
 
 ## Contributing
 
-PRs and issues are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). The short version: branch off `main`, run with `--mock` to develop without hardware, and if you touch `uf_core/`, keep it working across all four UIs.
+See [CONTRIBUTING.md](CONTRIBUTING.md) to file an issue or send a pull request.
+Branch from `main` and use `--mock` to work without hardware. If you change `uf_core/`,
+test all four interfaces.
 
-There's a hardware-free test suite (`tests/`) that CI runs on every push: flash offsets, security guards, the SD/ADB/OS backends, and headless-import safety. Run it with:
+CI runs the hardware-free suite in `tests/` on each push to `main`. It covers flash offsets,
+security checks, the SD, ADB and OS backends, and imports on headless systems.
+To run it locally, use these commands.
 
 ```bash
 pip install -e ".[test]"
@@ -294,11 +320,17 @@ pytest
 
 ## Credits
 
-All firmware is downloaded straight from its upstream repositories (linked in the tables above) and written unmodified. Nothing is vendored or rebuilt here. Flashing rides on [esptool](https://github.com/espressif/esptool) for ESP32 and [qFlipper](https://flipperzero.one/update) for the Flipper. The vendored Suicide-Marauder bundle is pinned and SHA-256 verified before it's ever flashed. Thanks to every firmware author who makes their work open.
+All firmware is downloaded straight from its upstream repositories (linked in the tables above) and written unmodified. Nothing is vendored or rebuilt here.
+
+Thanks to Espressif for [esptool](https://github.com/espressif/esptool), which writes ESP32
+firmware, and to the [qFlipper](https://flipperzero.one/update) team for the Flipper installer.
+I also appreciate the firmware authors listed above who publish their work for others to use.
+
+The vendored Suicide-Marauder bundle is pinned. LxveFlasher checks its SHA-256 before flashing.
 
 ## Legal
 
-LxveFlasher is a flasher. It writes official, unmodified firmware and OS images to hardware. It doesn't add, enable, or modify any offensive capability, and it doesn't verify firmware *signatures*, so always check what you're flashing. You're solely responsible for complying with the laws that apply to you and to the firmware you install. See [DISCLAIMER.md](DISCLAIMER.md) and, for anti-forensic suicide builds, [`suicide/docs/SAFETY.md`](suicide/docs/SAFETY.md).
+LxveFlasher writes official, unmodified firmware and OS images to hardware. It doesn't add, enable, or modify any offensive capability, and it doesn't verify firmware *signatures*, so always check what you're flashing. You're solely responsible for complying with the laws that apply to you and to the firmware you install. See [DISCLAIMER.md](DISCLAIMER.md) and, for anti-forensic suicide builds, [`suicide/docs/SAFETY.md`](suicide/docs/SAFETY.md).
 
 **For authorized security testing, research, and education only.**
 
@@ -306,7 +338,7 @@ LxveFlasher is a flasher. It writes official, unmodified firmware and OS images 
 
 MIT. See [LICENSE](LICENSE).
 
-## 📫 Connect
+## Connect
 
 **Discord:** [discord.gg/lxvelabs](https://discord.gg/lxvelabs) · **GitHub:** [@LxveAce](https://github.com/LxveAce) · **Email:** LxveLabs@proton.me (business) · lxveace@proton.me (direct) · **Sites:** [lxvelabs.com](https://lxvelabs.com) · [esp32marauder.com](https://esp32marauder.com)
 

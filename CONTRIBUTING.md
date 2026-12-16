@@ -4,8 +4,8 @@ You can report a bug, request a feature or submit a pull request.
 
 ## Setup
 
-1. Fork and clone
-2. Set up a venv:
+1. Fork the repository and clone your fork.
+2. Create a virtual environment and install the dependencies.
    ```bash
    python3 -m venv .venv
    source .venv/bin/activate        # Linux/macOS
@@ -13,7 +13,7 @@ You can report a bug, request a feature or submit a pull request.
    pip install -r requirements.txt
    pip install PyQt5
    ```
-3. Run with `--mock` to develop without hardware:
+3. Use `--mock` to work without hardware.
    ```bash
    python gui_qt/app.py --mock
    python tui/app.py --mock
@@ -26,14 +26,14 @@ Open a [GitHub issue](https://github.com/LxveAce/universal-flasher/issues). Incl
 
 ## Pull requests
 
-- Branch off `main`, keep commits focused
-- If your change touches `uf_core/`, test it across all four UIs (Qt, Tk, TUI, Web)
-- Update `GUIDE.md` if you add or change commands
-- Open a PR with a clear description
+Branch from `main`. Keep each commit focused and explain the change in your pull request.
+If you touch `uf_core/`, test Qt, Tk, the terminal and the web UI. Update `GUIDE.md`
+when you add or change commands.
 
 ## Code style
 
-Python 3.9+. Follow whatever patterns are already in the code; it's kept pretty straightforward on purpose. Don't over-engineer things or add dependencies for stuff the stdlib handles fine.
+Support Python 3.9 and later. Follow the surrounding code and use the standard library
+when it covers what you need.
 
 ## Adding commands
 
@@ -49,7 +49,7 @@ tui/               Textual terminal UI
 web/               Flask + SocketIO browser UI
 ```
 
-All four front-ends import from `uf_core` and follow the same pattern. Core features should work across all UIs; UI-specific stuff stays in that UI's folder.
+Put shared features in `uf_core` so all four interfaces can use them. Keep code for a single interface in its own folder.
 
 ## Security issues
 

@@ -343,10 +343,8 @@ def download(url: str, dest_dir: str, on_line: Line, on_progress: Progress = Non
         resp.raise_for_status()
         total = int(resp.headers.get("content-length", 0) or 0)
         written = 0
-        # Stream to a temp sibling then os.replace onto dest. open(dest,"wb") truncates a prior GOOD
-        # cached image to 0 bytes BEFORE the new bytes exist, so a mid-stream failure (a dropped
-        # connection on a re-run) would destroy it. A short read (written < Content-Length) is also
-        # rejected so a silently-truncated download is never left cached as if it were complete.
+        # Keep the cached image intact until its replacement finishes. A dropped
+        # connection or short read must never leave a partial image in the cache.
         fd, tmp = tempfile.mkstemp(prefix=".uf-os-", suffix=".part", dir=dest_dir)
         try:
             with os.fdopen(fd, "wb") as fh:

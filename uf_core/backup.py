@@ -59,10 +59,8 @@ def backup_flash(port: str, on_line: Line, chip: Optional[str] = None,
             size_lines.append(s)
             on_line(s)
 
-        # A backup is a recovery artifact, so a WRONG size is worse than no backup: read_flash of an
-        # assumed 4MB on a real 16MB board returns rc 0 and silently drops 12MB (partitions/nvs/SPIFFS/
-        # OTA) while reporting success — the truncation only surfaces later, when a restore can't recover
-        # the board. So refuse to guess: abort on a failed flash_id, an unrecognized size, or no size line.
+        # read_flash can report success after reading just 4 MB of a 16 MB board.
+        # A guessed size can leave a backup missing entire partitions.
         size_rc = _run_stream(size_argv, cap)
         if size_rc != 0:
             on_line(f"[error] flash-size detection failed (exit code {size_rc}) — refusing to guess a size "
@@ -99,11 +97,8 @@ def backup_flash(port: str, on_line: Line, chip: Optional[str] = None,
 
     if rc != 0:
         on_line(f"[error] Backup failed (exit code {rc})")
-        # esptool may have written a partial dump before failing. Remove it: the .meta (with the sha) is
-        # only written on success, so a stray .bin left here is always incomplete — and list_backups lists
-        # any .bin regardless of its .meta, so a lingering truncated dump would resurface as a restorable
-        # "backup" and, if restored, flash a short image (the exact silent-truncation disaster this module
-        # refuses to guess its way into).
+        # list_backups offers every .bin for restore, even without a .meta file.
+        # A failed read may leave a partial dump that looks like a usable backup.
         if os.path.isfile(dest):
             try:
                 os.remove(dest)
@@ -154,12 +149,9 @@ def restore_flash(port: str, backup_path: str, on_line: Line,
                 on_line("[error] Could not detect chip")
                 return 1
 
-    # Integrity gate (defense against on-disk bit-rot / a truncated copy of the recovery artifact):
-    # backup_flash records the dump's sha256 in the .meta for exactly this check. If it's present,
-    # re-hash the file and REFUSE to flash a backup whose bytes no longer match. Without this,
-    # write_flash would push the corrupt bytes and the post-write verify_flash below would STILL pass
-    # (it compares the flash against this SAME file), reporting a "verified" success while the board is
-    # bricked. A missing .meta/sha256 (older backup) warns and proceeds — there is nothing to check.
+    # verify_flash compares the board against the same file it just wrote.
+    # Only the original .meta hash can detect corruption before restore.
+    # Older backups lack this hash, so they get a warning.
     expected_sha = None
     meta_path = backup_path + ".meta"
     if os.path.isfile(meta_path):

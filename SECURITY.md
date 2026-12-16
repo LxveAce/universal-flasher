@@ -4,18 +4,20 @@ Only the latest release (1.4.0) gets security patches. If you're on an older ver
 
 ## Reporting a vulnerability
 
-**Don't open a public issue.** Instead:
-
-1. Use [GitHub Security Advisories](https://github.com/LxveAce/universal-flasher/security/advisories) (preferred), or
-2. Email **lxveace@proton.me** with `[SECURITY] universal-flasher` in the subject.
+**Keep security reports private.** I prefer [GitHub Security Advisories](https://github.com/LxveAce/universal-flasher/security/advisories).
+You can also email **lxveace@proton.me** with `[SECURITY] universal-flasher` in the subject.
 
 Include what you found, how to reproduce it, and which version you're running. I'll acknowledge it within a couple days and try to get a patch out within two weeks for anything serious.
 
 ## What counts
 
-Bugs in this project's Python code: command injection, path traversal in logging/flashing, XSS or access issues in the web UI, unsafe data handling, that kind of thing.
+Report bugs in this project's Python code, including command injection, path traversal in
+logs or flashing, unsafe data handling, XSS and web UI access issues.
 
-What doesn't count: bugs in the Marauder firmware itself (report those [upstream](https://github.com/justcallmekoko/ESP32Marauder)), issues in third-party deps that we can't realistically mitigate, social engineering, physical access to the ESP32, or stuff that requires the attacker to already have code execution on the host.
+Report Marauder firmware bugs [upstream](https://github.com/justcallmekoko/ESP32Marauder).
+I can't address third-party dependency bugs without a practical mitigation. Social engineering,
+physical access to the ESP32 and attacks that require existing code execution on the host
+are also outside this policy.
 
 ## A note about the web UI
 
@@ -23,4 +25,4 @@ The browser UI binds to `127.0.0.1:5000` by default: localhost only, no auth. Th
 
 ## Disclosure
 
-I follow coordinated disclosure. Once a fix ships, the vulnerability gets documented in the release notes. I'd appreciate a heads-up before going public, ideally give me two weeks to patch.
+Please give me a heads-up before going public, ideally two weeks to patch the bug. I'll document the vulnerability in the release notes when the fix ships.

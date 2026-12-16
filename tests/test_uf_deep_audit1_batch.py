@@ -12,11 +12,9 @@ import os
 import pytest
 
 
-# build_bundle enforces the firmware-parity password guard
 
-# _get_provisioner() exec's a fresh provision module per call, so ProvisionError has no stable class
-# identity to import — match by type name + message (still fully discriminates the validation error
-# from any incidental downstream error on the buggy path, which never carries these messages).
+# Each _get_provisioner() call creates a new ProvisionError class. Match
+# the name and message to distinguish validation errors from later failures.
 
 def test_build_bundle_rejects_overlong_password(tmp_path):
     import suicide
@@ -121,7 +119,6 @@ def test_verify_write_falls_back_to_sudo_dd_when_unprivileged_read_is_denied(mon
     assert sd.verify_write(str(img), "/dev/sdX", lambda s: None) is True  # good write verifies
 
 
-# a truncated re-download must not clobber a prior good cached image
 
 def test_download_truncation_does_not_clobber_prior_cached_image(monkeypatch, tmp_path):
     from uf_core import os_catalog as oc

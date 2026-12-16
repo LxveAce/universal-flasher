@@ -31,7 +31,7 @@ class FlasherWindow(tk.Toplevel):
         self.assets = []
         self.tag = ""
         self._label_to_asset = {}
-        # Firmware-profile registry (additive): map combobox label -> profile id.
+        # The combobox displays labels, while the registry uses profile IDs.
         # Default is "marauder" so the original flow is the out-of-box behaviour.
         self._profiles = flasher.list_profiles()
         self._profile_label_to_id = {label: pid for pid, label in self._profiles}
@@ -51,9 +51,8 @@ class FlasherWindow(tk.Toplevel):
             self.port_var.set(default_port)
 
     def _on_close(self):
-        # Mirror the Qt flasher: don't tear down mid-flash — the esptool subprocess keeps running in a
-        # daemon thread with its output discarded, so the operator thinks the flash finished and may
-        # power-cycle the board mid-write. Make them let it finish.
+        # Closing the window hides progress while esptool keeps writing.
+        # A user could mistake that for completion and unplug the board.
         if self._busy:
             messagebox.showwarning(
                 "Flashing", "A flash/erase is in progress — let it finish before closing.")
@@ -69,8 +68,6 @@ class FlasherWindow(tk.Toplevel):
     def _build(self):
         pad = {"padx": 8, "pady": 4}
 
-        # firmware profile selector (additive) — picks WHICH firmware to flash.
-        # Defaults to the Marauder profile so the original behaviour is unchanged.
         frow = tk.Frame(self, bg=PANEL); frow.pack(fill="x", **pad)
         tk.Label(frow, text="Firmware:", bg=PANEL, fg=FG).pack(side="left")
         self.profile_var = tk.StringVar()
@@ -103,7 +100,6 @@ class FlasherWindow(tk.Toplevel):
         Tooltip(self.chip_lbl, "The detected chip family. Shows '?' until you detect "
                 "(or flash, which auto-detects first).")
 
-        # mode
         mrow = tk.Frame(self, bg=PANEL); mrow.pack(fill="x", **pad)
         tk.Label(mrow, text="Mode:", bg=PANEL, fg=FG).pack(side="left")
         self.mode = tk.StringVar(value="app")
@@ -116,7 +112,6 @@ class FlasherWindow(tk.Toplevel):
         mode_full.pack(side="left", padx=6)
         Tooltip(mode_full, GLOSSARY["full flash"])
 
-        # source
         srow = tk.Frame(self, bg=PANEL); srow.pack(fill="x", **pad)
         tk.Label(srow, text="Firmware:", bg=PANEL, fg=FG).pack(side="left")
         self.source = tk.StringVar(value="download")
@@ -131,7 +126,6 @@ class FlasherWindow(tk.Toplevel):
         Tooltip(src_local, "Flash an application .bin you already have on disk "
                 "(use the Browse button below).")
 
-        # download row
         drow = tk.Frame(self, bg=PANEL); drow.pack(fill="x", **pad)
         load_btn = ttk.Button(drow, text="Load release list", command=self._load_release)
         load_btn.pack(side="left")
@@ -149,7 +143,6 @@ class FlasherWindow(tk.Toplevel):
         Tooltip(self.variant_combo, "The specific board/firmware build to download and flash. "
                 "Match it to your exact board (display, chip, revision).")
 
-        # local row
         lrow = tk.Frame(self, bg=PANEL); lrow.pack(fill="x", **pad)
         self.local_var = tk.StringVar()
         local_ent = ttk.Entry(lrow, textvariable=self.local_var, width=52)
@@ -173,7 +166,6 @@ class FlasherWindow(tk.Toplevel):
         # suicide sub-panel — hidden until checkbox ticked
         self.suicide_panel = tk.Frame(self, bg=PANEL)
 
-        # mode selector
         self.suicide_mode = tk.StringVar(value="new")
         smrow = tk.Frame(self.suicide_panel, bg=PANEL)
         smrow.pack(fill="x", padx=4, pady=2)
@@ -182,7 +174,6 @@ class FlasherWindow(tk.Toplevel):
         ttk.Radiobutton(smrow, text="Flash existing bundle", variable=self.suicide_mode,
                          value="existing", command=self._toggle_suicide_mode).pack(side="left", padx=8)
 
-        # provision-new sub-panel
         self.provision_frame = tk.Frame(self.suicide_panel, bg=PANEL)
         self.provision_frame.pack(fill="x", padx=4)
         prow1 = tk.Frame(self.provision_frame, bg=PANEL); prow1.pack(fill="x", pady=1)
@@ -218,7 +209,6 @@ class FlasherWindow(tk.Toplevel):
         ttk.Entry(prow5, textvariable=self.s_build_dir_var, width=30).pack(side="left", padx=4)
         ttk.Button(prow5, text="Browse", command=lambda: self._browse_dir(self.s_build_dir_var)).pack(side="left")
 
-        # existing-bundle sub-panel
         self.existing_frame = tk.Frame(self.suicide_panel, bg=PANEL)
         tk.Label(self.existing_frame, text="Bundle:", bg=PANEL, fg=FG).pack(side="left")
         self.bundle_var = tk.StringVar()
@@ -229,7 +219,6 @@ class FlasherWindow(tk.Toplevel):
         tk.Label(self.suicide_panel, text="⚠ SAFETY: test in SAFE_MODE first. Read suicide/docs/SAFETY.md.",
                  bg=PANEL, fg=DANGER, wraplength=500, justify="left").pack(fill="x", padx=4, pady=2)
 
-        # baud + actions
         arow = tk.Frame(self, bg=PANEL); arow.pack(fill="x", **pad)
         tk.Label(arow, text="Baud:", bg=PANEL, fg=FG).pack(side="left")
         self.baud = tk.StringVar(value="921600")
@@ -254,7 +243,6 @@ class FlasherWindow(tk.Toplevel):
                                state="disabled", font=("monospace", 9))
         self.console.pack(fill="both", expand=True, padx=8, pady=6)
 
-        # apply suicide-row visibility for the initial profile (marauder -> visible)
         self._apply_profile_suicide_visibility()
 
     def _log(self, s):

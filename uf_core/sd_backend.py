@@ -201,11 +201,8 @@ def download_image(url: str, dest_dir: str, on_line: Line,
     resp.raise_for_status()
     total = int(resp.headers.get("content-length", 0))
     written = 0
-    # Stream to a temp sibling then os.replace onto dest. open(dest,"wb") truncates a prior GOOD cached
-    # image to 0 bytes BEFORE the new bytes exist, so a mid-stream failure (a dropped connection on a
-    # re-run) would destroy it and leave a partial .img that a later flash could write to an SD card. A
-    # short read (written < Content-Length) is rejected so a truncated download is never cached as complete.
-    # Mirrors os_catalog.download.
+    # Like os_catalog.download, keep partial downloads away from the cache.
+    # Otherwise an interrupted transfer could become the next SD image.
     fd, tmp = tempfile.mkstemp(prefix=".uf-img-", suffix=".part", dir=dest_dir)
     try:
         with os.fdopen(fd, "wb") as f:

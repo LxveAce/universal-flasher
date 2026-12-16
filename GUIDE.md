@@ -308,8 +308,8 @@ universal-flasher-qt --flash-os kali        # or tails / arch
 universal-flasher-qt --flash-os arch --offline --os-target /dev/sdX --yes
 ```
 
-The catalog auto-updates (a weekly job refreshes the bundled versions/checksums; the app also checks
-live), and everything still works offline from the bundled catalog + any local image.
+The app checks for updates online. A weekly job refreshes the versions and checksums in
+the bundled catalog. If you're offline, use that catalog and an image you've already downloaded.
 
 ---
 

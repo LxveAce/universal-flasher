@@ -27,7 +27,7 @@ def _mock_controller():
 def test_qt_console_is_bounded(qapp):
     from gui_qt.app import MainWindow
     w = MainWindow(_mock_controller())
-    assert w.console.maximumBlockCount() == 10000   # was 0 (QPlainTextEdit default = unlimited)
+    assert w.console.maximumBlockCount() == 10000
 
 
 def test_qt_main_window_resyncs_button_after_external_disconnect(qapp):
@@ -35,20 +35,20 @@ def test_qt_main_window_resyncs_button_after_external_disconnect(qapp):
 
     ctl = _mock_controller()
     w = MainWindow(ctl)
-    ctl.connect()                                   # mock connect -> connected
-    w._drain()                                      # a poll tick reconciles the UI to 'connected'
+    ctl.connect()
+    w._drain()
     assert w.connect_btn.text() == "Disconnect"
 
     ctl.disconnect()                                # the flasher frees the port out-of-band
     assert ctl.connected is False
-    w._drain()                                      # the fix: re-derive the button from ctl.connected
+    w._drain()
     assert w.connect_btn.text() == "Connect"
     assert "disconnected" in w.status.text()
 
 
 def test_software_tab_is_flashing_default_false(qapp):
     from gui_qt.software_tab import SoftwareOSTab
-    assert SoftwareOSTab().is_flashing() is False    # no worker -> not flashing
+    assert SoftwareOSTab().is_flashing() is False
 
 
 def test_main_window_close_blocked_while_os_flashing(qapp, monkeypatch):
@@ -66,6 +66,6 @@ def test_main_window_close_blocked_while_os_flashing(qapp, monkeypatch):
 
     w.software_os = _FakeTab()
     ev = QCloseEvent()
-    ev.accept()                                     # default; the guard must flip it to ignored
+    ev.accept()
     w.closeEvent(ev)
-    assert not ev.isAccepted()                      # close refused while the USB write is in flight
+    assert not ev.isAccepted()

@@ -37,8 +37,7 @@ HIDDEN_IMPORTS = [
     "uf_core.backup",
     "uf_core.health",
     "uf_core.uihelp",
-    # Software-OS flashing (Kali/Tails/Arch to USB) — reached via conditional imports
-    # in gui_qt.app, so pull the module + its Qt tab in defensively for frozen builds.
+    # PyInstaller can miss the conditional imports in gui_qt.app.
     "uf_core.os_catalog",
     "gui_qt.software_tab",
     "serial",
@@ -56,7 +55,7 @@ DATA_FILES = [
     (os.path.join(HERE, "web", "templates"), os.path.join("web", "templates")),
     (os.path.join(HERE, "GUIDE.md"), "."),
     (os.path.join(HERE, "assets", "icon.svg"), "assets"),
-    # Software-OS flashing catalog (Kali/Tails/Arch): bundle so --flash-os + the catalog work offline.
+    # The bundled catalog keeps --flash-os available offline.
     (os.path.join(HERE, "uf_core", "os_catalog.json"), "uf_core"),
 ]
 
@@ -83,9 +82,8 @@ def build(onefile=False):
     for mod in HIDDEN_IMPORTS:
         cmd += ["--hidden-import", mod]
 
-    # esptool loads package DATA at runtime (targets/stub_flasher/*.json). A bare
-    # --hidden-import ships the module but NOT that data, so a frozen binary cannot flash.
-    # --collect-all pulls esptool's submodules + data + binaries into the bundle.
+    # esptool reads targets/stub_flasher/*.json at runtime. A hidden import
+    # omits those files, so the frozen app needs --collect-all.
     cmd += ["--collect-all", "esptool"]
 
     for src, dst in DATA_FILES:

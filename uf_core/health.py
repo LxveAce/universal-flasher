@@ -137,10 +137,8 @@ def check_health(port: str, expected_firmware: str, on_line: Line,
         else:
             result.warnings.append("No firmware signature detected in boot output")
             on_line(f"[health] WARN — no boot signature matched on {port} after {elapsed}ms")
-            # Seeing arbitrary serial bytes is NOT proof the expected firmware booted: a mis-flashed
-            # board, a bootloader error loop, or an entirely different firmware all still emit output.
-            # With no known signature match we cannot confirm the flash succeeded, so report unhealthy
-            # (verify-never-fake) rather than green just because some bytes arrived.
+            # A bootloader error loop and the wrong firmware can both produce serial
+            # output. Only a known boot signature counts as a successful boot.
             result.healthy = False
 
     finally:

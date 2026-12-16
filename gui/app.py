@@ -26,7 +26,6 @@ from tkinter import ttk, messagebox
 from uf_core import MarauderController, CaptureLogger, commands
 from uf_core.uihelp import Tooltip
 
-# Dark theme colors
 BG = "#0b0f0a"
 PANEL = "#11160f"
 FG = "#c8f7c5"
@@ -211,7 +210,6 @@ class MarauderGUI(tk.Tk):
         paned = tk.PanedWindow(self, orient="horizontal", bg=BG, sashwidth=4)
         paned.pack(fill="both", expand=True)
 
-        # Left: scrollable command panel
         left = tk.Frame(paned, bg=BG, width=420)
         canvas = tk.Canvas(left, bg=BG, highlightthickness=0, width=420)
         scroll = ttk.Scrollbar(left, orient="vertical", command=canvas.yview)
@@ -221,13 +219,11 @@ class MarauderGUI(tk.Tk):
         canvas.configure(yscrollcommand=scroll.set)
         canvas.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
-        # mouse wheel
         canvas.bind_all("<Button-4>", lambda e: canvas.yview_scroll(-1, "units"))
         canvas.bind_all("<Button-5>", lambda e: canvas.yview_scroll(1, "units"))
         self._build_command_buttons(inner)
         paned.add(left)
 
-        # Right: console + raw input
         right = tk.Frame(paned, bg=BG)
         self.console = tk.Text(right, bg="#05080a", fg=ACCENT, insertbackground=ACCENT,
                                wrap="word", state="disabled", font=("monospace", 10))
