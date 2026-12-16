@@ -43,8 +43,8 @@ capture logging, lawful wardriving and an access gate, see
 ### Open work
 
 ESP32 flashing has passed on source and `pip install` builds. Since v1.3.1 the standalone
-builds can dispatch esptool themselves and include its data files. I still need to test
-those binaries on an ESP32 when the hardware is available and the owner approves.
+builds can dispatch esptool themselves and include its data files. I haven't tested
+those binaries on an ESP32 yet.
 
 I plan to share the flash engine with Cyber Controller so one JSON file can add firmware
 to both apps. As new sources arrive, I'll keep checking the web UI and download paths.
@@ -209,7 +209,8 @@ temporary directory before passing the files to esptool.
 SD card writes require explicit confirmation. The drive must be removable and below
 the size limit.
 
-- **Web UI hardening**: the browser UI binds to loopback only, with CORS locked to `127.0.0.1:5000` and a WebSocket auth token minted at startup.
+The web interface listens only on loopback. It restricts CORS to `127.0.0.1:5000`
+and creates a WebSocket authentication token at startup.
 
 Report security bugs privately through [SECURITY.md](SECURITY.md). Don't open a public issue.
 
@@ -342,7 +343,8 @@ On Flipper Zero, [qFlipper](https://flipperzero.one/update) from Flipper Devices
 
 I started with [Headless Marauder GUI](https://github.com/LxveAce/headless-marauder-gui)
 (MIT). The pinned Suicide-Marauder bundle comes from my earlier
-[Suicide Marauder](https://github.com/LxveAce/Suicide-Marauder) project (MIT).
+[Suicide Marauder](https://github.com/LxveAce/Suicide-Marauder) project.
+Its README lists MIT. The repository has no separate LICENSE file.
 LxveFlasher checks its SHA-256 before flashing. Thanks to Just Call Me Koko
 for ESP32Marauder and to me-no-dev for ESPAsyncWebServer (LGPL-3.0).
 The [bundled licensing notes](suicide/docs/LICENSING.md) cover the firmware libraries.
