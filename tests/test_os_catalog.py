@@ -1,7 +1,4 @@
-"""Tests for the LxveFlasher Software-OS catalog (uf_core/os_catalog.py).
-
-Network + the destructive device write are mocked (monkeypatch).
-"""
+"""The catalog tests replace network requests and device writes with local fakes."""
 
 from __future__ import annotations
 
@@ -130,8 +127,7 @@ def test_flash_checksums_sig_bad_sig_refuses(img, monkeypatch):
 
 
 def test_flash_image_sig_enforces_sha_even_when_gpg_passes(img, monkeypatch):
-    """Belt-and-suspenders: a GPG 'pass' must NOT short-circuit the pinned SHA-256 — this closes the
-    'GPG accepted by ANY keyring key' fail-open (e.g. Arch pins no fingerprint)."""
+    """A valid signature cannot excuse a mismatched image checksum."""
     path, _sha = img
     monkeypatch.setattr(oc, "verify_gpg_detached", lambda *a, **k: True)   # pretend GPG verified
     wrote = {"x": False}
@@ -144,7 +140,7 @@ def test_flash_image_sig_enforces_sha_even_when_gpg_passes(img, monkeypatch):
 
 
 def test_flash_fails_closed_when_unverified(img, monkeypatch):
-    """No signature and no expected SHA-256 -> refuse to write (was warn-and-write, a fail-open)."""
+    """An image with no signature or expected checksum must be refused."""
     path, _sha = img
     wrote = {"x": False}
     monkeypatch.setattr(oc.sd, "write_image", lambda *a, **k: wrote.__setitem__("x", True) or 0)
@@ -165,7 +161,7 @@ class _FakeResp:
 
 
 def test_guarded_get_rejects_redirect_off_allowlist(monkeypatch):
-    """The metadata GET must re-validate each redirect hop against the allowlist (SSRF), like download()."""
+    """A trusted feed can redirect to an untrusted host."""
     monkeypatch.setattr(oc.requests, "get",
                         lambda url, **k: _FakeResp(redirect=True, location="https://evil.example.com/x"))
     with pytest.raises(ValueError):

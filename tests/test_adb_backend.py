@@ -1,9 +1,5 @@
-"""Robustness tests for uf_core/adb_backend.py:
-  * _run_adb enforces a real wall-clock deadline (a no-output command can't hang forever);
-  * install_manual surfaces a failed push/chmod instead of reporting a false success.
-
-The install_manual tests also cover mkstemp.
-"""
+"""A quiet ADB child still needs a deadline. The manual installer must report
+failed transfers and permission changes, even with a temporary input file."""
 
 import threading
 

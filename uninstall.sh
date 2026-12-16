@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove the launchers + menu entry (leaves the repo folder and .venv in place).
+# Keep the checkout and virtual environment.
 set -euo pipefail
 APP="headless-marauder"
 rm -f "$HOME/.local/bin/$APP" "$HOME/.local/bin/${APP}-tui" "$HOME/.local/bin/${APP}-web"

@@ -22,11 +22,7 @@ def test_capture_write_after_stop_is_dropped_not_crashed(tmp_path):
 
 
 def test_write_serial_and_stop_are_mutually_exclusive(tmp_path):
-    """stop() must block until an in-flight write releases the lock — the fix for the silent-drop race.
-
-    Without the lock, stop() would complete immediately while a write is mid-flight; with it, stop()
-    cannot proceed until the writer leaves the locked region.
-    """
+    """Closing the log before the writer releases the lock can silently lose data."""
     from uf_core.capture import CaptureLogger
 
     cap = CaptureLogger(str(tmp_path))

@@ -1,4 +1,4 @@
-"""Community firmware plugin system — load custom firmware profiles from JSON files."""
+"""Load user firmware profiles from JSON files."""
 
 import json
 import os

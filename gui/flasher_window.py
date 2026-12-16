@@ -1,4 +1,4 @@
-"""Flash Firmware window for the desktop GUI — detect chip, fetch firmware, flash."""
+"""The Tkinter firmware window shares the active serial port with the console."""
 
 import os
 import queue

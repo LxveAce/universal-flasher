@@ -1,15 +1,6 @@
-"""
-SD-card imaging backend for Raspberry Pi-based devices (Pwnagotchi, RaspyJack, Kali ARM).
-
-Downloads compressed .img archives from GitHub releases, decompresses them in a streaming
-fashion (never loads the full image into RAM), and writes block-level to a removable SD card.
-Cross-platform: Windows via ctypes PhysicalDriveN, Linux/macOS via dd subprocess.
-
-Safety invariants enforced BEFORE any write:
-  * Target must be a removable drive (never a fixed/system disk).
-  * Target must be < 256 GB (SD card sanity check).
-  * Caller must pass confirmed=True (no accidental writes).
-"""
+"""Stream compressed Raspberry Pi images without holding a full image in memory.
+The writer uses ctypes on Windows and dd on Linux and macOS. It requires
+explicit confirmation and a removable, nonsystem drive under 256 GB."""
 
 import ctypes
 import gzip

@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
-"""
-Build standalone executables for LxveFlasher using PyInstaller.
-
-Usage:
-    pip install pyinstaller
-    python build.py              # builds for the current platform
-    python build.py --onefile    # single .exe (slower startup, easier to distribute)
-
-Output goes to dist/
-"""
+"""Package LxveFlasher for the current platform with PyInstaller.
+The output goes to dist/. A single-file build starts more slowly."""
 
 import os
 import platform

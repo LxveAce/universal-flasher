@@ -1,11 +1,5 @@
-"""The WebSocket connect handler is the access boundary.
-
-`on_ws_connect` requires the per-run `_AUTH_TOKEN` (via `secrets.compare_digest`) and returns False to
-refuse an unauthorized socket. The command handlers (connect_serial / send_command / flash_run / …) don't
-re-check auth because a client that fails the token gate is never connected in the first place — so it can
-never reach a privileged handler. These pin that gate: correct token connects, missing/wrong token is
-refused, and a refused client can't drive the flasher.
-"""
+"""WebSocket clients must authenticate before reaching a command handler.
+A missing or incorrect token must leave the socket disconnected."""
 
 import pytest
 
@@ -46,8 +40,7 @@ def test_token_via_query_string_also_connects():
 
 
 def test_unauthenticated_client_cannot_reach_a_privileged_handler():
-    # A refused client isn't connected, so it literally can't emit a privileged event — there is no
-    # transport to a handler. The connect rejection IS the enforcement.
+    # A rejected client has no transport to a command handler.
     c = _client(auth={"token": "wrong"})
     assert not c.is_connected()
     with pytest.raises(RuntimeError, match="not connected"):

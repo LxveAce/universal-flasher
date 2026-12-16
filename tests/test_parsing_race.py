@@ -1,11 +1,6 @@
-"""Regression: the MarauderParser indexed accessors must not race the serial reader thread.
-
-indexed_aps/indexed_stations used key-then-index (`[self.aps[i] for i in sorted(self.aps)]`),
-which raises KeyError when the reader thread clears/repopulates the dict mid-iteration — in the web
-front-end feed() runs on the reader thread while the _table_pusher thread reads the accessors, so a
-transient KeyError silently killed the live-table pusher (which had no try/except). The values()-
-snapshot form must never raise under the same race; the pusher is separately guarded in web/app.py.
-"""
+"""The serial reader can clear a table between sorting its keys and looking up
+its values. A KeyError used to stop web updates. The indexed accessors must
+read a snapshot even when the reader replaces the table."""
 
 import sys
 import threading

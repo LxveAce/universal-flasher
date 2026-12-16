@@ -1,4 +1,4 @@
-"""Offscreen smoke test for the uf Qt Software-OS tab. Drive scan mocked (no hardware/network)."""
+"""Run the Qt OS tab offscreen with a fake drive list."""
 
 from __future__ import annotations
 

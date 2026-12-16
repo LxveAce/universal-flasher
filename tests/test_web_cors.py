@@ -1,11 +1,5 @@
-"""A public bind must not lock CORS to the (unbrowsable) bind address.
-
-`--host 0.0.0.0` (or a specific LAN IP) exposes the UI on the network, but a real client reaches the
-server by the machine's IP/hostname — never `0.0.0.0`, which is not a browsable Origin. The old code
-built the allow-list from the bind address, so it CORS-rejected every real LAN client and public-bind
-mode didn't work at all. `_cors_origins` now returns "*" for a public bind (the per-run auth token
-required on the WebSocket connect is the real gate, not CORS) and the strict localhost list for loopback.
-"""
+"""The bind address can differ from the origin a browser sends. Keep loopback
+origins restricted. On a public bind the WebSocket still requires its token."""
 
 import pytest
 

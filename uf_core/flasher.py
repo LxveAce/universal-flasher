@@ -20,21 +20,13 @@ bundle that the Suicide-Marauder repo's provisioner already built (bundle.json +
 does NOT burn eFuses and does NOT do any T2/secure-boot provisioning or password hashing —
 that all happens in the Suicide-Marauder host provisioner, never here.
 
-----------------------------------------------------------------------------------------
-FIRMWARE-PROFILE REGISTRY (additive — does NOT change the Marauder or suicide flow)
-----------------------------------------------------------------------------------------
-On top of the original Marauder flasher, this module now exposes an extensible registry of
-FirmwareProfile objects so the same esptool plumbing can flash other ESP32 firmwares:
+The registry shares one esptool interface across firmware profiles. Existing
+callers use the original module functions, which delegate to the Marauder profile.
 
   * 'marauder'  — ESP32Marauder (the original behavior, byte-for-byte; supports_suicide=True).
   * 'esp32-div' — cifertech/ESP32-DIV (ESP32-S3, multi-file image; app@0x10000 + boot chain).
   * 'bruce'     — pr3y/Bruce (per-board MERGED single .bin, flashed at 0x0; auto board->chip map).
   * 'custom'    — flash ANY local .bin(s) you provide, with chip-appropriate default offsets.
-
-The original MODULE-LEVEL functions (latest_release, variants_for_chip, default_variant,
-support_files, detect_chip, flash, erase, flash_suicide, cache_dir, download_to,
-read_bundle_manifest) are preserved as BACK-COMPAT wrappers that delegate to the marauder
-profile, so the existing GUI/TUI keep working unchanged.
 
 NOTE on ESP32-DIV / Bruce: these are pen-test/RF firmwares that include RF-jamming features
 which are ILLEGAL to operate. This module only FLASHES the stock images byte-for-byte; it

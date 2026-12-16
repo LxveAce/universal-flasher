@@ -1,4 +1,4 @@
-"""Firmware update checker — check for new versions across all firmware profiles."""
+"""Check firmware profiles for new releases."""
 
 import json
 import threading
@@ -49,8 +49,7 @@ def _fetch_release(repo: str) -> Optional[Dict]:
         data = json.loads(_http_get(api_url).decode("utf-8"))
     except urllib.error.HTTPError as e:
         if e.code in (429, 403):
-            # rate limited (GitHub returns 403 for the unauthenticated hourly cap, 429 for secondary
-            # limits) — degrade gracefully: use cached if available, even if stale.
+            # GitHub can report a rate limit as 403 or 429. A stale result is still useful.
             with _cache_lock:
                 if cached:
                     return cached[1]
@@ -59,7 +58,6 @@ def _fetch_release(repo: str) -> Optional[Dict]:
             return None
         raise
     except (urllib.error.URLError, OSError):
-        # network error — use stale cache if available
         with _cache_lock:
             if cached:
                 return cached[1]

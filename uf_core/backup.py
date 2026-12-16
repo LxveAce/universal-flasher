@@ -1,8 +1,4 @@
-"""Firmware backup/dump — read current firmware from an ESP32 before flashing.
-
-Wraps esptool read_flash to dump the entire flash contents to a local file so the
-user can restore if something goes wrong. Also supports restoring from a backup.
-"""
+"""Back up and restore ESP32 flash images with esptool."""
 
 import hashlib
 import os

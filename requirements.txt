@@ -1,8 +1,4 @@
-# Universal Flasher — Python dependencies (install in a venv)
-#
-# This file mirrors pyproject.toml's dependency model: a small always-installed
-# CORE, plus per-front-end UI EXTRAS. Installing this file gives a full multi-UI
-# development/build environment. For a leaner install, prefer pyproject extras:
+# For a smaller install, choose a pyproject extra.
 #
 #     pip install .            # core only
 #     pip install .[qt]        # + PyQt5 desktop GUI
@@ -10,22 +6,15 @@
 #     pip install .[web]       # + Flask browser UI
 #     pip install .[all]       # everything above
 #
-# Tkinter (the lightweight desktop GUI) is NOT a pip package — it ships with
-# Python. On Kali/Debian install it once via apt:  sudo apt install -y python3-tk
-#
-# The suicide-build provisioner's NVS generator (esp-idf-nvs-partition-gen) is
-# NOT a base dependency — it lives in suicide/host_requirements.txt, pinned where
-# it is actually used.
+# Tkinter ships separately on Kali and Debian (python3-tk). The optional
+# NVS generator has its own pin in suicide/host_requirements.txt.
 
-# --- Core (matches pyproject [project].dependencies) ------------------------
 pyserial>=3.5       # serial link to boards (all apps)
 esptool>=4.7,<6     # ESP32 firmware flashing
 requests>=2.28      # firmware downloads, API checks
 psutil>=5.9         # USB device detection, system monitoring
 
-# --- UI extras (matches pyproject [project.optional-dependencies]) ----------
-# PyQt5 (the [qt] extra) is installed separately by install.sh/.bat and CI so
-# apt's system PyQt5 can be reused; add it here if you want it in this file too.
+# The installers and CI handle PyQt5 separately to reuse the system package.
 textual>=0.50       # [tui]  terminal UI (tui/app.py only)
 flask>=3.0          # [web]  browser UI backend (web/app.py)
 flask-socketio>=5.3 # [web]  real-time WebSocket push for browser UI

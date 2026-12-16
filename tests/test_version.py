@@ -1,9 +1,5 @@
-"""Lock the single-source-of-truth version invariant.
-
-Frozen binaries have no dist metadata, so the UIs read uf_core.__version__. If that
-constant drifts from pyproject.toml, shipped builds report a stale version. This test
-fails on any such drift.
-"""
+"""Frozen apps lack package metadata. Their displayed version comes from
+uf_core.__version__, which must match pyproject.toml."""
 
 from __future__ import annotations
 

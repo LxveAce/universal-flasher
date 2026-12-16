@@ -1,10 +1,5 @@
-"""Robustness tests for uf_core/flasher.py:
-  * _run_stream kills+reaps the child on a KeyboardInterrupt (BaseException) mid-stream;
-  * _run_stream's optional timeout watchdog kills a wedged child;
-  * the qFlipper hand-off is never reported as a confirmed flash success.
-
-None of these touch the esptool argv assembly or the real flash paths' return-code propagation.
-"""
+"""An interrupt or a timeout must not leave an esptool process running.
+Launching qFlipper alone cannot confirm a successful write."""
 
 import threading
 

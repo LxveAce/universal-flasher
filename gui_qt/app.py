@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""
-LxveFlasher — PyQt5 desktop GUI.
-
-Multi-firmware flasher and device manager for ESP32, Raspberry Pi, Flipper Zero, and
-ADB-based security hardware. Built on the Headless Marauder scaffold.
+"""The PyQt5 desktop app uses the device manager and firmware profiles
+that grew out of Headless Marauder.
 
 Run:   python3 gui_qt/app.py            (auto-detects the port)
        python3 gui_qt/app.py --port /dev/ttyUSB0
@@ -17,13 +14,11 @@ import os
 import queue
 import sys
 
-# Multi-call binary: when the frozen build re-execs itself to run esptool
-# (see uf_core.flasher.esptool_argv), dispatch here before importing the GUI stack.
+# The frozen app doubles as esptool. Dispatch before Qt loads.
 if getattr(sys, "frozen", False) and len(sys.argv) >= 2 and sys.argv[1] == "--__uf-esptool__":
     import esptool
     sys.exit(esptool.main(sys.argv[2:]))
 
-# Software-OS catalog CLI: list/flash bootable OS images (Kali/Tails/Arch) to USB without the GUI.
 if "--list-os" in sys.argv or "--flash-os" in sys.argv:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from uf_core import os_catalog as _oc
@@ -152,7 +147,6 @@ class ParamDialog(QDialog):
                 w = QComboBox(); w.addItems(p.choices)
             else:
                 w = QLineEdit(); w.setPlaceholderText(p.placeholder or p.help)
-            # Always give every input a tooltip; fall back to the param name/kind if no help copy.
             tip = p.help or p.placeholder or f"{p.name} ({p.kind})" + (" — required" if p.required else "")
             w.setToolTip(tip)
             self.widgets[p.name] = w
@@ -331,7 +325,6 @@ class FlasherDialog(QDialog):
         self.chip_lbl.setToolTip("The detected chip family. Shows '?' until you press Detect chip.")
         lay.addLayout(prow)
 
-        # normal-mode rows (hidden when 'Suicide build' is checked)
         self.mode_row_w = QWidget(); mrow = QHBoxLayout(self.mode_row_w); mrow.setContentsMargins(0, 0, 0, 0)
         mrow.addWidget(QLabel("Mode:"))
         self.mode_app = QRadioButton("Update app only"); self.mode_app.setChecked(True)
@@ -371,7 +364,6 @@ class FlasherDialog(QDialog):
         bb.setToolTip("Pick a firmware .bin file from disk.")
         lay.addWidget(self.local_row_w)
 
-        # suicide-build path (opt-in, hidden until the checkbox is ticked)
         self.suicide_cb = QCheckBox("Suicide build (provision + flash anti-forensic bundle)")
         self.suicide_cb.setToolTip("Owner-only hardened build that can self-wipe. "
                                    "Provisions a bundle with your password and flashes it.")
@@ -519,7 +511,7 @@ class FlasherDialog(QDialog):
                 self.console.appendPlainText(self.q.get_nowait())
         except queue.Empty:
             pass
-        # all widget updates happen here on the GUI thread (workers only set state/flags)
+        # Only the UI thread can update Qt widgets.
         self.flash_btn.setEnabled(not self._busy)
         self.chip_lbl.setText(f"chip: {self.chip or '?'}")
         if self._need_refill:
@@ -611,12 +603,10 @@ class FlasherDialog(QDialog):
         self.suicide_cb.setVisible(supports_suicide)
         self.suicide_cb.setEnabled(supports_suicide)
         in_suicide = supports_suicide and self.suicide_cb.isChecked()
-        # When NOT in suicide mode, the normal rows are visible — except 'custom' hides the
-        # remote download/release rows (it flashes a local .bin only).
         self.mode_row_w.setVisible(not in_suicide)
         self.src_row_w.setVisible(not in_suicide and not is_custom)
         self.dl_row_w.setVisible(not in_suicide and not is_custom)
-        # custom is local-only: keep the local-path row visible and force the local source.
+        # Custom profiles use a local image.
         self.local_row_w.setVisible(not in_suicide)
         if is_custom:
             self.src_local.setChecked(True)
@@ -675,7 +665,6 @@ class FlasherDialog(QDialog):
         port = self.port.text().strip()
         if not port:
             return
-        # opt-in suicide-bundle path: validate bundle + manifest, confirm, then flash_suicide().
         if self.suicide_cb.isChecked():
             self._flash_suicide(port)
             return
@@ -987,7 +976,6 @@ class MainWindow(QMainWindow):
         return t
 
     def _run(self, cmd):
-        # Selecting APs/Stations: open the picker fed by the parsed indexed list.
         if cmd.id in ("select_ap", "select_sta"):
             kind = "sta" if cmd.id == "select_sta" else "ap"
             list_cmd = "list -c" if kind == "sta" else "list -a"
@@ -1040,7 +1028,6 @@ class MainWindow(QMainWindow):
         self._flash_dlg = FlasherDialog(self, self.ctl, default_port=self.port.currentText().strip())
         self._flash_dlg.exec_()
 
-    # auto-list: fills the AP/Station tabs while a scan runs
     def _start_autolist(self, cmd):
         self._autolist_cmd = cmd
         QTimer.singleShot(1200, self._do_autolist)   # one quick fill, then poll

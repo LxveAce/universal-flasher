@@ -1,9 +1,5 @@
-"""Robustness tests for uf_core/backup.py (no silently-truncated backups) and uf_core/device_detect.py
-(the serial probe can't hang forever on a continuously-chatty device).
-
-Both guard against a class of bug where the tool proceeds on unverified/partial data: a backup written
-at an assumed flash size is a false safety net, and an unbounded read wedges the whole scan thread.
-"""
+"""A guessed flash size can truncate a backup. A device that never stops
+sending data can keep a serial probe open indefinitely."""
 
 import time
 
@@ -12,7 +8,7 @@ import uf_core.device_detect as dd
 
 
 def test_backup_aborts_when_flash_id_fails(tmp_path, monkeypatch):
-    """flash_id (size detection) exits non-zero → abort before read_flash, write nothing."""
+    """A failed size check must leave no partial backup."""
     calls = []
 
     def fake_run_stream(argv, on_line):
@@ -28,7 +24,7 @@ def test_backup_aborts_when_flash_id_fails(tmp_path, monkeypatch):
 
 
 def test_backup_aborts_when_no_size_line(tmp_path, monkeypatch):
-    """flash_id succeeds but its output carries no recognizable size line → abort (don't default to 4MB)."""
+    """A successful command can still omit the flash size."""
     def fake_run_stream(argv, on_line):
         on_line("Chip is ESP32-D0WD (revision v1.0)")  # no "Detected flash size:" line
         return 0
@@ -41,7 +37,7 @@ def test_backup_aborts_when_no_size_line(tmp_path, monkeypatch):
 
 
 def test_backup_aborts_on_unrecognized_size(tmp_path, monkeypatch):
-    """A size string esptool reports that isn't in the map → abort rather than fall back to 4MB."""
+    """An unknown size must never select a smaller default."""
     def fake_run_stream(argv, on_line):
         on_line("Detected flash size: 64MB")  # not in size_map
         return 0
@@ -54,7 +50,7 @@ def test_backup_aborts_on_unrecognized_size(tmp_path, monkeypatch):
 
 
 def test_backup_uses_detected_size_not_default(tmp_path, monkeypatch):
-    """A real detected size (16MB) is what read_flash + the .meta use — never the old 4MB default."""
+    """The image and metadata must agree on the detected 16 MB size."""
     state = {"n": 0}
 
     def fake_run_stream(argv, on_line):

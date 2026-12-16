@@ -1,10 +1,5 @@
-"""
-MarauderController — the serial layer shared by the TUI and the desktop GUI.
-
-Owns the USB serial connection to a headless ESP32 Marauder, runs a background
-reader thread, and fans incoming lines out to any number of subscriber callbacks.
-Pure Python + pyserial — no UI, no web, Kali-friendly.
-"""
+"""The terminal and desktop interfaces share a pyserial connection.
+A background reader delivers each line to all subscribers."""
 
 import glob
 import threading

@@ -1,9 +1,7 @@
 name: Update OS catalog
 
-# Keep the bundled Software-OS catalog (Kali / Tails / Arch versions + checksums) current
-# automatically: weekly (and on demand), resolve the latest upstream versions and open a PR
-# with the refreshed uf_core/os_catalog.json. The app still works offline from whatever is
-# bundled; this just keeps the pinned fallback fresh.
+# The offline fallback needs current versions and hashes even on machines
+# that cannot reach the release feeds.
 
 on:
   schedule:

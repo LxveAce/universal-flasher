@@ -1,9 +1,5 @@
-"""Tests for the hardware-free security guards.
-
-These cover the pure, deterministic validation paths that gate every download,
-cache write, destructive SD/USB write, plugin load, and the frozen-binary esptool
-dispatch. No hardware, network, or serial device is touched.
-"""
+"""Offline checks for download, cache, drive and plugin validation, including
+esptool dispatch from a frozen executable."""
 
 from __future__ import annotations
 

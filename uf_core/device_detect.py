@@ -1,10 +1,4 @@
-"""
-DeviceDetect — automatic device identification for the LxveFlasher.
-
-Enumerates USB serial ports, identifies hardware by VID/PID, probes firmware
-version over serial, and generates a cyberdeck manifest (JSON snapshot of
-everything connected). Pure Python + pyserial.
-"""
+"""USB IDs identify boards. Serial probes supply firmware versions for the JSON device list."""
 # The catalog job installs requests without pyserial. Evaluating serial.Serial
 # at import time would fail there.
 from __future__ import annotations

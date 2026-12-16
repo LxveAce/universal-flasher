@@ -1,13 +1,5 @@
-"""read_bundle_manifest must reject an UNPARSEABLE flash offset at parse time.
-
-Regression for a validation gap: read_bundle_manifest documents "raises ValueError if malformed"
-and checked that a flash offset was PRESENT, but not that it PARSED — so a manifest entry with an
-unparseable offset (e.g. offset_hex "0xZZ", or a non-numeric "offset") slipped past the validator
-and only blew up later in _bundle_offset at flash time (an unlabeled ValueError instead of the
-clean per-entry "malformed manifest" error every other bad-bundle case raises at parse). This locks
-the offset-parseability check into read_bundle_manifest so the contract holds and _bundle_offset can
-never raise on a manifest the validator returned.
-"""
+"""Reject invalid offsets while reading the manifest. Finding a malformed
+value at write time is too late."""
 from __future__ import annotations
 
 import json

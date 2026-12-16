@@ -1,4 +1,4 @@
-"""Offline firmware cache — download and store firmware binaries for field deployment without internet."""
+"""Keep downloaded firmware available offline."""
 
 import os
 import shutil

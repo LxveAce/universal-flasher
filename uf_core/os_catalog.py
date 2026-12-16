@@ -1,20 +1,7 @@
-"""Software-OS flashing catalog: write bootable PC/USB operating systems to a USB stick.
-
-LxveFlasher's "Software" side (parallel to firmware): flash whole-disk OS images (Tails, Kali,
-Arch, ...) to a removable USB. Self-contained (LxveFlasher has no tails.py): this module owns the
-catalog, the latest-version resolvers, and the verification chain, and reuses the hardened removable-
-only writer in :mod:`uf_core.sd_backend` for the destructive device write.
-
-Each catalog entry resolves its LATEST version live from upstream so the tool never ships stale:
-  * Tails -> the installer feed (latest.json) on tails.net
-  * Kali  -> parse ``cdimage.kali.org/current/SHA256SUMS`` (``current`` always = latest)
-  * Arch  -> the machine-readable feed ``archlinux.org/releng/releases/json/``
-If there is no network, the bundled **pinned** version in ``os_catalog.json`` is used (full offline).
-
-Verification models (per upstream):
-  * ``image_sig``     (Tails, Arch): detached OpenPGP ``.sig`` over the IMAGE itself.
-  * ``checksums_sig`` (Kali): OpenPGP ``.gpg`` over a ``SHA256SUMS`` file listing the image hash.
-"""
+"""Resolve and check USB images before passing them to the removable-drive writer.
+Kali signs SHA256SUMS. Tails and Arch sign the image itself. The release
+sources are the Kali current checksums, the Tails installer feed and the
+Arch releng JSON feed. Offline builds use the pinned os_catalog.json entries."""
 
 from __future__ import annotations
 

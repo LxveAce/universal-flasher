@@ -1,14 +1,6 @@
-"""Regression tests for per-chip bootloader flash offsets.
-
-The second-stage bootloader offset is baked into the flash plan; writing it to the wrong
-address is a brick (the ROM can't find the bootloader on the next boot). The offsets MUST
-match esptool's per-target BOOTLOADER_FLASH_OFFSET.
-
-Regression target: ESP32-C5 was previously grouped with the 0x0 chips and had its bootloader
-written to 0x0 — but the C5 (like the P4/H4) uses 0x2000. These are pure, deterministic
-mapping checks; no hardware, network, or serial device is touched (the one support-file path
-that fetches over the network is monkeypatched to a local stub).
-"""
+"""Match esptool BOOTLOADER_FLASH_OFFSET for each chip. A wrong offset can
+leave a board unable to boot. C5 uses 0x2000 like P4 and H4, not 0x0.
+The support-file download is stubbed so these checks run offline."""
 
 from __future__ import annotations
 

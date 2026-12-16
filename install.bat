@@ -1,6 +1,4 @@
 @echo off
-REM Install Headless Marauder on Windows
-REM Run from inside the git clone:  install.bat
 setlocal enabledelayedexpansion
 
 set "APP=headless-marauder"
@@ -11,7 +9,6 @@ set "BINDIR=%USERPROFILE%\.local\bin"
 
 echo [*] Installing %NAME% from: %HERE%
 
-REM 1. Check Python is available
 python --version >nul 2>&1
 if errorlevel 1 (
     echo [!] Python not found. Install Python 3.9+ from https://python.org
@@ -20,7 +17,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-REM 2. Create venv
 if not exist "%HERE%\.venv" (
     echo [*] Creating virtual environment...
     python -m venv "%HERE%\.venv"
@@ -30,14 +26,12 @@ echo [*] Installing dependencies...
 "%HERE%\.venv\Scripts\pip.exe" install -q --upgrade pip
 "%HERE%\.venv\Scripts\pip.exe" install -q -r "%HERE%\requirements.txt"
 
-REM 3. Install PyQt5 into venv
 echo [*] Installing PyQt5...
 "%HERE%\.venv\Scripts\pip.exe" install -q PyQt5 2>nul
 if errorlevel 1 (
     echo [!] PyQt5 install failed — Qt GUI won't run, but TUI and Tkinter still will.
 )
 
-REM 4. Create global launcher scripts
 echo [*] Creating launchers in %BINDIR%...
 if not exist "%BINDIR%" mkdir "%BINDIR%"
 
@@ -65,7 +59,6 @@ echo cd /d "%HERE%"
 echo "%HERE%\.venv\Scripts\python.exe" "%HERE%\web\app.py" %%*
 ) > "%BINDIR%\%APP%-web.bat"
 
-REM 5. Add to user PATH if not already there
 echo %PATH% | findstr /i /c:"%BINDIR%" >nul 2>&1
 if errorlevel 1 (
     echo [*] Adding %BINDIR% to your user PATH...
@@ -77,7 +70,6 @@ if errorlevel 1 (
     echo [+] PATH updated. Open a NEW terminal for it to take effect.
 )
 
-REM 6. Create Start Menu shortcut
 powershell -NoProfile -Command ^
   "$ws = New-Object -ComObject WScript.Shell; ^
    $startMenu = [Environment]::GetFolderPath('StartMenu'); ^

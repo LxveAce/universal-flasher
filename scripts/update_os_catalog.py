@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Refresh the bundled Software-OS catalog's pinned (offline-fallback) versions.
-
-Resolves each catalog entry's LATEST version live from upstream (Kali SHA256SUMS, Arch releng JSON
-feed, Tails installer feed) and writes the result back into ``uf_core/os_catalog.json`` so the shipped
-offline fallback never goes stale. Run by ``.github/workflows/update-os-catalog.yml`` on a schedule
-(which opens a PR with the diff); also runnable locally. An entry that cannot be resolved cleanly is
-left untouched.
-"""
+"""Refresh the offline catalog from the Kali checksums, Arch releng JSON and
+Tails installer feed. Failed lookups leave the existing entries intact.
+The scheduled workflow proposes updates to uf_core/os_catalog.json in a pull request.
+The script also runs locally."""
 
 from __future__ import annotations
 

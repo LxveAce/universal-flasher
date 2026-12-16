@@ -1,8 +1,4 @@
-"""Batch flash — flash multiple connected devices simultaneously or sequentially.
-
-Useful for building a new cyberdeck: plug in all ESP32 boards, assign firmware to
-each port, and flash them all in one operation.
-"""
+"""A batch assigns one firmware image to each port. Jobs can run in sequence or in parallel."""
 
 import threading
 import time

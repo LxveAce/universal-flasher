@@ -1,24 +1,6 @@
-"""
-UI helpers shared across the desktop apps — dependency-free (stdlib + tkinter only).
-
-Two things live here so every front end (Tkinter GUI, flasher window, the opt-in
-suicide-bundle panel) can reuse one copy instead of redefining its own:
-
-  * Tooltip  — a hover popup, since Tk has no native tooltip widget.
-  * GLOSSARY — short, neutral, plain-language explanations of the recurring terms
-               that show up in labels and buttons, so the UI can hang an
-               explanatory tooltip off a term without re-typing the copy.
-
-Nothing here touches hardware, the network, or the flasher; it is pure presentation.
-Importing this module does not require a running Tk root — the Toplevel for a
-tooltip is only created on first hover.
-
-Tkinter is imported softly: on a headless / no-Tk box (e.g. Kali without
-python3-tk, or the Textual TUI / web front ends) ``import uf_core.uihelp`` must
-still succeed so the plain-data GLOSSARY stays reachable. Tk is only actually
-required to *use* the Tooltip class, which by construction already needs a live
-Tk widget, so a real Tkinter is guaranteed present on that path.
-"""
+"""The desktop apps share tooltip text with the other interfaces through GLOSSARY.
+Tk has no built-in tooltip widget. Tooltip creates its Toplevel on first hover,
+so importing the glossary requires neither Tkinter nor an active Tk root."""
 
 try:
     import tkinter as tk
@@ -58,7 +40,7 @@ class Tooltip:
         self._tip = None        # the Toplevel, while shown
         self._after_id = None    # pending "show" callback id
 
-        # bind(..., add="+") so we never clobber handlers the widget already has.
+        # Adding the binding preserves existing widget handlers.
         widget.bind("<Enter>", self._schedule, add="+")
         widget.bind("<Leave>", self._hide, add="+")
         widget.bind("<ButtonPress>", self._hide, add="+")
@@ -90,8 +72,7 @@ class Tooltip:
         if self._tip is not None or not self.text:
             return
         try:
-            # Position just below-left of the widget. winfo_* raises TclError if
-            # the widget has been destroyed since the show was scheduled.
+            # The widget can disappear between scheduling the tooltip and reading its position.
             x = self.widget.winfo_rootx() + 18
             y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
             tip = tk.Toplevel(self.widget)
@@ -99,7 +80,6 @@ class Tooltip:
             return
         tip.wm_overrideredirect(True)        # no title bar / border
         try:
-            # Keep the tip above other windows where the platform supports it.
             tip.wm_attributes("-topmost", True)
         except tk.TclError:
             pass
@@ -124,16 +104,13 @@ class Tooltip:
             self._tip = None
 
     def _on_destroy(self, _evt=None):
-        # The widget (and any child Toplevel) is going away; just drop our refs.
+        # Tk destroys the child window with its parent.
         self._cancel()
         self._tip = None
 
 
-# GLOSSARY — concise, neutral, accurate plain-language copy for recurring terms.
-# Keys are lowercase. Hang these off labels via Tooltip(widget, GLOSSARY[key]).
 
 GLOSSARY = {
-    # Wi-Fi attack/scan concepts the Marauder firmware exposes
     "deauth":
         "Deauthentication: a Wi-Fi management frame that tells a client it has "
         "been disconnected, forcing it off the network. Used to test how a "
@@ -158,7 +135,6 @@ GLOSSARY = {
         "A Wi-Fi client device (phone, laptop, IoT gadget) connected to or "
         "probing for an access point — as opposed to the AP itself.",
 
-    # Flashing terms
     "full flash":
         "Writes the bootloader, partition table, boot_app0 and the application "
         "image to a blank or wiped board. Use this for a brand-new chip or "
@@ -172,7 +148,6 @@ GLOSSARY = {
         "faster; if a flash fails or stalls, dropping to a lower rate (e.g. "
         "115200) is more reliable on long or noisy USB cables.",
 
-    # Suicide-build / hardened-bundle terms (opt-in path)
     "suicide build":
         "An owner-only hardened firmware variant that can wipe its own secrets "
         "when triggered, so a lost or seized device protects the data on it. "

@@ -1,10 +1,5 @@
-"""The web flash_detect handler must share the esptool busy-guard.
-
-Every esptool entrypoint drives the same serial port, so only one may run at a time and each must
-free the live serial session first. flash_detect previously did neither — it read _flash_busy but
-never set it (so a detect could race a flash onto the same port) and never called _free_serial()
-(so detect-while-connected failed "port busy"). These tests pin the corrected behavior.
-"""
+"""Detection and flashing share a serial port. A second operation must wait
+for the first one to release it."""
 
 import pytest
 

@@ -1,10 +1,5 @@
-"""uf_core.uihelp must import (and expose GLOSSARY) on a headless / no-Tk box.
-
-The Textual TUI, the Flask web UI, and the UI-free engine all import uf_core;
-a hard `import tkinter` at module top would break them on installs without
-python3-tk. This test simulates tkinter being unavailable and asserts the module
-still imports and GLOSSARY stays usable.
-"""
+"""The terminal and browser interfaces share GLOSSARY with the desktop apps.
+Importing it must work even if Tkinter is missing."""
 
 from __future__ import annotations
 

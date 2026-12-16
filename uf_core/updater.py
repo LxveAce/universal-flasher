@@ -1,10 +1,6 @@
-"""
-Self-update from the git repo: `git pull --ff-only` + reinstall deps.
-
-Only works when the app was installed via `git clone` (the package's parent dir is a git
-checkout). The installer does exactly that, so the in-app "Check for Updates" works for the
-shipped product. Streams output through an on_line callback like the flasher.
-"""
+"""Updates require a Git checkout. The installer keeps the clone in place
+so the app can pull fast-forward changes and reinstall dependencies.
+The caller receives command output through on_line."""
 
 import os
 import subprocess

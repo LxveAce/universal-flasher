@@ -1,10 +1,5 @@
-"""
-LxveFlasher — Browser UI (localhost Flask + SocketIO).
-
-Same core, same features, but served as a local web page at http://localhost:5000.
-Reuses uf_core (controller, commands, parsing, capture) identically to the
-desktop and terminal UIs.
-"""
+"""Local Flask and Socket.IO interface at http://localhost:5000.
+The desktop, terminal and browser interfaces share uf_core."""
 
 import argparse
 import os
@@ -33,9 +28,7 @@ logger = CaptureLogger()
 _autolist_timer = None
 _autolist_active = False
 _snapshot_counter = 0
-# Guards a single esptool operation at a time: detect/flash/suicide/erase all share the serial
-# port, and two concurrent esptool runs would collide on the port. Claimed/released atomically via
-# _acquire_flash/_release_flash (below) so two tabs can't both pass a check-then-set race.
+# All tabs share one serial port. Checking and claiming it must be atomic.
 _flash_busy = False
 _flash_lock = threading.Lock()
 
@@ -167,10 +160,8 @@ def on_ws_disconnect():
 @socketio.on("connect_serial")
 def on_connect_serial(data):
     global ctrl
-    # A flash/erase/detect owns the shared serial port while it runs (esptool needs it exclusively);
-    # opening a live serial session now would collide on that port. Refuse until the op finishes —
-    # unlike the esptool entrypoints this doesn't CLAIM the busy flag (a session is long-lived and
-    # would block all flashes), it just declines while one is in progress.
+    # A serial session must yield to esptool. Holding the busy flag for the
+    # whole session would prevent all future flashes.
     with _flash_lock:
         if _flash_busy:
             emit("status", {"connected": False,
@@ -331,9 +322,7 @@ def on_flash_detect(data):
     if not port:
         emit("flash_status", {"error": "No port specified"})
         return
-    # Detect drives esptool on the shared port too, so it must claim the busy flag like every other
-    # esptool entrypoint — otherwise a detect and a flash (or two detects) collide on the port and
-    # fail "port busy". And free the live serial session first so esptool can own the port.
+    # Detection also needs exclusive access to the serial port.
     if not _acquire_flash():
         emit("flash_status", {"error": "Cannot detect chip while a flash/erase is in progress."})
         return
@@ -395,7 +384,6 @@ def on_flash_run(data):
     except (TypeError, ValueError):
         baud = 921600
     is_marauder = (profile.id == "marauder")
-    # 'custom' is local-only — never download.
     use_download = (source == "download") and profile.id != "custom"
 
     _free_serial()
@@ -542,9 +530,8 @@ def _table_pusher():
             try:
                 _push_tables()
             except Exception:
-                # A transient read of the live parser dicts (mutated on the serial reader thread)
-                # must never kill this loop — otherwise the web AP/Station tables silently stop
-                # updating for the rest of the session. Re-mark dirty so the next tick retries.
+                # The serial reader can change a table mid-read. Retry on the next
+                # tick so the browser keeps receiving updates.
                 parser.dirty = True
 
 socketio.start_background_task(_table_pusher)

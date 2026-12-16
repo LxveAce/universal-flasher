@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""
-LxveFlasher TUI — a terminal application (Textual) for Kali Linux.
-
-Runs entirely in the terminal: a command tree on the left, live serial output on
-the right, a raw command box at the bottom. Great over SSH / on a headless console.
+"""The Textual app runs on a local terminal or over SSH. The command tree
+sits beside live serial output, with raw input below.
 
 Run:   python3 tui/app.py            (auto-detects the port)
        python3 tui/app.py --port /dev/ttyUSB0

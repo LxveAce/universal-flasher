@@ -1,4 +1,4 @@
-"""Flash history log — persistent record of every flash operation performed."""
+"""Keep a local history of flash attempts."""
 
 import json
 import os
@@ -91,7 +91,6 @@ def get_history(limit: int = 50, profile_id: Optional[str] = None) -> List[Dict[
         entries = _read_entries()
     if profile_id is not None:
         entries = [e for e in entries if e.get("profile_id") == profile_id]
-    # newest first
     entries.reverse()
     return entries[:limit]
 

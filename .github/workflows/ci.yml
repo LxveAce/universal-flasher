@@ -1,8 +1,6 @@
 name: CI
 
-# Lightweight smoke checks so packaging/import regressions are caught on every push
-# and pull request (the release build only runs on publish). Compiles every module,
-# imports the core engine, and runs the hardware-free test suite.
+# Run import and packaging checks without connected devices.
 
 on:
   push:

@@ -1,8 +1,4 @@
-"""Post-flash health check — verify a device booted correctly after flashing.
-
-Connects to the serial port after flash, watches for boot output, and validates
-the firmware started successfully by checking for known startup signatures.
-"""
+"""Match serial startup signatures after a flash. Serial activity alone cannot confirm a boot."""
 
 import re
 import time

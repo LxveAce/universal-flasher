@@ -1,6 +1,5 @@
 @echo off
-REM Uninstall Headless Marauder launcher scripts, PATH entry, and Start Menu shortcut.
-REM The project folder and .venv are left in place — delete them manually.
+REM The checkout and virtual environment belong to the user. Keep both.
 setlocal
 
 set "APP=headless-marauder"

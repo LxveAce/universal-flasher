@@ -1,9 +1,6 @@
 #!/usr/bin/env python3
-"""
-LxveFlasher GUI — a native Tkinter desktop application for Kali Linux.
-
-A real window (no browser, no web server): categorized buttons for every Marauder
-serial command, parameter dialogs, a live console, a raw command box, and a big STOP.
+"""The Tkinter app on Kali Linux groups commands by category. It includes
+parameter dialogs, a serial console, a raw input box and a stop button.
 
 Run:   python3 gui/app.py            (auto-detects the port)
        python3 gui/app.py --port /dev/ttyUSB0

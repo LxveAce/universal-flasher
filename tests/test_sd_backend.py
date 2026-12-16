@@ -1,9 +1,5 @@
-"""Safety tests for uf_core/sd_backend.py — the raw block-device SD writer.
-
-Covers the removable-drive write gate (_validate_write_target), the write_image capacity guard, and the
-64-bit ctypes HANDLE marshalling of the raw-disk kernel32 calls. Pure logic + tmp-file dispatch — this
-never performs a real SD write. These mirror the equivalent guards in the sister cyber-controller backend.
-"""
+"""Test removable-drive and capacity limits, plus 64-bit Windows HANDLE values.
+Temporary files and mock calls keep real drives out of these tests."""
 
 import ctypes
 import types
@@ -20,10 +16,8 @@ def _noline(_l):
 
 
 def test_pi_image_path_has_no_front_end_consumer():
-    """The Pi-image SD profiles (PI_IMAGE_PROFILES / flash_sd / list_pi_profiles / get_pi_profile) are
-    backend scaffolding with no UI/web/CLI consumer yet — the README lists them as "planned, not yet
-    wired". If a front-end starts calling them, this fails so the code and the README's reachability
-    claim get fixed together: wire it end-to-end AND drop the "planned" note, or don't ship the caller."""
+    """Pi image profiles are backend-only. If any interface starts using them,
+    review the README support claim with the new caller."""
     root = Path(__file__).resolve().parent.parent
     front_ends = ["gui_qt/software_tab.py", "gui_qt/app.py", "gui/app.py", "tui/app.py", "web/app.py"]
     symbols = ("flash_sd(", "list_pi_profiles(", "get_pi_profile(", "PI_IMAGE_PROFILES")
@@ -229,12 +223,9 @@ def test_download_image_happy_path_writes_complete_file(tmp_path, monkeypatch):
     assert _no_temp_left(str(tmp_path))
 
 
-# _detect_sd_windows: the OS/fixed-disk write guard on the SHIPPING platform (a miss wipes C:)
 
 def test_detect_sd_windows_wipe_guard(monkeypatch):
-    # This filter is the only thing keeping the OS/fixed disk off the raw-write target list on Windows.
-    # Assert each guard: IsSystem/IsBoot dropped, a non-removable bus dropped, a >=256GB disk dropped, a
-    # normal USB/SD card kept.
+    # A false positive here could offer the Windows system disk for writing.
     import json as _json
     disks = [
         {"Number": 0, "FriendlyName": "OS SSD",    "Size": 500 * 10**9, "BusType": "USB",  "IsSystem": True,  "IsBoot": False, "IsOffline": False},
@@ -265,12 +256,8 @@ def test_detect_sd_windows_single_disk_dict(monkeypatch):
     assert devs == [r"\\.\PhysicalDrive7"]
 
 
-# _write_windows raw-disk write loop: abort on a failed / short WriteFile (never truncate silently)
-# _write_windows opens the drive with Windows-only calls (ctypes.windll + the wintypes marshalling in
-# _configure_kernel32, which has its own test above), but the write LOOP — abort on a FALSE WriteFile and
-# abort on a TRUE-but-short byte count — is platform-independent logic. Exercise it on any OS by no-op'ing
-# the Windows-only _configure_kernel32 and injecting a fake kernel32 whose WriteFile drives each mode. A
-# real card is never touched (CreateFileW is faked to a dummy handle).
+# Fake kernel32 handles let the same tests exercise short writes and failures
+# on any OS. The ctypes declarations have their own Windows checks.
 def _fake_raw_disk(monkeypatch, writefile):
     monkeypatch.setattr(sd, "_configure_kernel32", lambda k: None)
     k = MagicMock()
@@ -292,9 +279,7 @@ def test_write_windows_aborts_on_writefile_failure(tmp_path, monkeypatch):
 
 
 def test_write_windows_aborts_on_short_write(tmp_path, monkeypatch):
-    # WriteFile returns TRUE but reports fewer bytes than requested (the end-of-media / silent-truncation
-    # case). The written counter is left at its initial 0, so value != len(data) and the writer must abort
-    # with rc 1 instead of advancing the read position and corrupting the card.
+    # WriteFile can succeed with a short byte count at the end of the medium.
     img = tmp_path / "x.img"
     img.write_bytes(b"\xa5" * 300)
     lines = []
@@ -305,8 +290,6 @@ def test_write_windows_aborts_on_short_write(tmp_path, monkeypatch):
 
 
 def test_write_windows_full_write_succeeds(tmp_path, monkeypatch):
-    # Control: a WriteFile that reports the full byte count must NOT trip either abort guard (rc 0), so the
-    # guards above are catching real failures rather than rejecting every write.
     img = tmp_path / "x.img"
     img.write_bytes(b"\xa5" * 300)
 
