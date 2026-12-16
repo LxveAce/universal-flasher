@@ -335,11 +335,61 @@ pytest
 
 All firmware is downloaded straight from its upstream repositories (linked in the tables above) and written unmodified. Nothing is vendored or rebuilt here.
 
-Thanks to Espressif for [esptool](https://github.com/espressif/esptool), which writes ESP32
-firmware, and to the [qFlipper](https://flipperzero.one/update) team for the Flipper installer.
-I also appreciate the firmware authors listed above who publish their work for others to use.
+Thanks to Fredrik Ahlberg, Angus Gratton and Espressif Systems for
+[esptool](https://github.com/espressif/esptool) (GPL-2.0-or-later).
+On Flipper Zero, [qFlipper](https://flipperzero.one/update) from Flipper Devices
+(GPL-3.0) handles the installation.
 
-The vendored Suicide-Marauder bundle is pinned. LxveFlasher checks its SHA-256 before flashing.
+I started with [Headless Marauder GUI](https://github.com/LxveAce/headless-marauder-gui)
+(MIT). The pinned Suicide-Marauder bundle comes from my earlier
+[Suicide Marauder](https://github.com/LxveAce/Suicide-Marauder) project (MIT).
+LxveFlasher checks its SHA-256 before flashing. Thanks to Just Call Me Koko
+for ESP32Marauder and to me-no-dev for ESPAsyncWebServer (LGPL-3.0).
+The [bundled licensing notes](suicide/docs/LICENSING.md) cover the firmware libraries.
+
+### Firmware authors
+
+Thanks to the authors who maintain the releases listed in the profile tables.
+Each project sets its own terms. These are the licenses listed by the upstream
+projects, separate from LxveFlasher's license.
+
+| Project | Author or project team | License |
+|---|---|---|
+| ESP32Marauder | justcallmekoko | MIT |
+| GhostESP | GhostESP-Revival | GPL-3.0 |
+| Bruce | BruceDevices, formerly listed as pr3y/Bruce | AGPL-3.0 |
+| HaleHound-CYD | Jesse C. Hale | [HaleHound-CYD proprietary license](https://github.com/JesseCHale/HaleHound-CYD/blob/main/LICENSE) |
+| Meshtastic firmware | Meshtastic | GPL-3.0 |
+| ESP32-DIV | cifertech | MIT |
+| Flock-You, OUI-Spy Unified Blue and Sky-Spy | colonelpanichacks | MIT |
+| ESP32 AirTag Scanner | MatthewKuKanich | No license found in the repository root |
+| Chasing Your Tail NG | ArgeliusLabs | MIT |
+| MinigotchiV3 | dj1ch, as listed in the profile | Could not verify the upstream license |
+| Pwnagotchi | jayofelony | GPL-3.0 |
+| RaspyJack | 7h30th3r0n3 | MIT |
+| RayHunter | Electronic Frontier Foundation | GPL-3.0 |
+| Momentum | Next-Flip | GPL-3.0 |
+| Unleashed | DarkFlippers | GPL-3.0 |
+
+The OS catalog uses releases from the Kali Linux, Tails and Arch Linux projects.
+Their images contain packages with individual licenses.
+
+### App and packaging libraries
+
+| Project | Author or project team | License |
+|---|---|---|
+| pySerial | Chris Liechti | BSD |
+| Requests | Kenneth Reitz and contributors | Apache-2.0 |
+| psutil | Giampaolo Rodola | BSD-3-Clause |
+| PyQt5 | Riverbank Computing | GPL-3.0 |
+| Textual | Will McGugan and contributors | MIT |
+| Flask | Pallets | BSD-3-Clause |
+| Flask-SocketIO | Miguel Grinberg | MIT |
+| Socket.IO browser client | Guillermo Rauch and Socket.IO contributors | MIT |
+| NVS partition generator | Espressif Systems | Apache-2.0 |
+| pytest | Holger Krekel and contributors | MIT |
+| setuptools | Python Packaging Authority | MIT |
+| PyInstaller | PyInstaller contributors | GPL-2.0-or-later with the PyInstaller exception |
 
 ## Legal
 
