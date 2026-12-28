@@ -1,7 +1,7 @@
 """Shared LxveFlasher device management, flashing and serial control.
 The library grew out of Headless Marauder."""
 
-__version__ = "1.4.0"
+__version__ = "1.4.1"
 
 from .controller import MarauderController
 from .parsing import MarauderParser, AP, Station
